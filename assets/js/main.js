@@ -149,17 +149,6 @@
   }
   $$(".spot").forEach(spotlight);
 
-  // Directional fill: the hover colour floods in from where the pointer entered.
-  $$("[data-fill]").forEach((btn) => {
-    const setOrigin = (e) => {
-      const r = btn.getBoundingClientRect();
-      btn.style.setProperty("--fx", `${e.clientX - r.left}px`);
-      btn.style.setProperty("--fy", `${e.clientY - r.top}px`);
-    };
-    btn.addEventListener("pointerenter", setOrigin);
-    btn.addEventListener("pointerleave", setOrigin);
-  });
-
   /* ---------------- Interactive widgets (work without GSAP too) ---------------- */
 
   // Spaces strips
@@ -500,14 +489,66 @@
   // Generic reveals, batched so siblings cascade
   const revealCfg = {
     rise: { opacity: 1, y: 0, scale: 1, duration: 1.1, ease: EASE },
-    blur: { opacity: 1, filter: "blur(0px)", y: 0, duration: 1.2, ease: "power3.out" },
     clip: { clipPath: "inset(0% 0% 0% 0% round 22px)", opacity: 1, duration: 1.4, ease: EASE }
   };
+  const finishReveal = function () { this.targets().forEach((t) => { t.classList.add("is-revealed"); gsap.set(t, { clearProps: "transform,opacity,clipPath" }); }); };
   Object.keys(revealCfg).forEach((kind) => {
     ScrollTrigger.batch(`[data-reveal="${kind}"]`, {
       start: "top 88%", once: true,
-      onEnter: (els) => gsap.to(els, { ...revealCfg[kind], stagger: .09, overwrite: true })
+      onEnter: (els) => els.forEach((el, i) => gsap.to(el, { ...revealCfg[kind], delay: i * .09, overwrite: true, onComplete: finishReveal }))
     });
+  });
+
+  /* ---- Text reveal: body copy rises line by line, key phrases settle to full ink ---- */
+  const lineEls = $$("[data-line-reveal]");
+  lineEls.forEach((el) => (el._src = el.innerHTML));
+  function splitLines(el) {
+    el.innerHTML = el._src;
+    const tokens = [];
+    const walk = (node, em) => node.childNodes.forEach((ch) => {
+      if (ch.nodeType === 3) ch.textContent.split(/\s+/).forEach((w) => w && tokens.push({ w, em }));
+      else if (ch.nodeType === 1) walk(ch, em || ch.tagName === "STRONG");
+    });
+    walk(el, false);
+    el.innerHTML = tokens.map((t, i) => `<span class="tk${t.em ? " em" : ""}" data-i="${i}"></span>`).join(" ");
+    const spans = $$(".tk", el);
+    spans.forEach((sp, i) => (sp.textContent = tokens[i].w));
+    const lines = [];
+    let top = null;
+    spans.forEach((sp, i) => {
+      const y = sp.offsetTop;
+      if (top === null || Math.abs(y - top) > 4) { lines.push([]); top = y; }
+      lines[lines.length - 1].push(i);
+    });
+    const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    el.innerHTML = lines.map((ln) => `<span class="ln"><span class="ln__in">${ln.map((i) => tokens[i].em ? `<span class="em">${esc(tokens[i].w)}</span>` : esc(tokens[i].w)).join(" ")}</span></span>`).join("");
+    el.classList.add("is-split");
+  }
+  function revealLines(el) {
+    if (el.classList.contains("is-revealed")) return;
+    const ins = $$(".ln__in", el);
+    gsap.fromTo(ins, { yPercent: 105 }, { yPercent: 0, duration: 1.15, ease: EASE, stagger: .09,
+      onComplete: () => { el.classList.add("is-revealed"); gsap.set(ins, { clearProps: "transform" }); } });
+  }
+  const fontsReady = (document.fonts && document.fonts.ready) ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]) : Promise.resolve();
+  fontsReady.then(() => {
+    lineEls.forEach((el) => {
+      splitLines(el);
+      ScrollTrigger.create({ trigger: el, start: "top 90%", once: true, onEnter: () => revealLines(el) });
+    });
+    let lastW = window.innerWidth;
+    window.addEventListener("resize", () => {
+      if (window.innerWidth === lastW) return;
+      lastW = window.innerWidth;
+      clearTimeout(splitLines._t);
+      splitLines._t = setTimeout(() => lineEls.forEach((el) => {
+        const done = el.classList.contains("is-revealed");
+        splitLines(el);
+        if (done) el.classList.add("is-revealed");
+      }), 200);
+    });
+    ScrollTrigger.sort();
+    ScrollTrigger.refresh();
   });
 
   /* ---- Intro: loader then hero ---- */
@@ -602,7 +643,7 @@
     gsap.fromTo($(".stack__img", card), { clipPath: "inset(10% 10% 10% 10% round 14px)", scale: 1.06 }, { clipPath: "inset(0% 0% 0% 0% round 14px)", scale: 1, duration: 1.4, ease: EASE, scrollTrigger: { trigger: card, start: "top 70%", once: true } });
     const next = cards[i + 1];
     if (!next) return;
-    gsap.fromTo(card, { scale: 1, filter: "brightness(1) saturate(1)" }, { scale: .9 + i * .02, filter: "brightness(.95) saturate(.92)", ease: "none", scrollTrigger: { trigger: next, start: "top 85%", end: "top 20%", scrub: true } });
+    gsap.fromTo(card, { scale: 1, "--dim": 0 }, { scale: .9 + i * .02, "--dim": 1, ease: "none", scrollTrigger: { trigger: next, start: "top 85%", end: "top 20%", scrub: true } });
   });
 
   /* ---- Bento counter ---- */
@@ -613,6 +654,20 @@
   const lines = $$(".constellation__lines polyline");
   lines.forEach((l) => { const len = 200; gsap.fromTo(l, { strokeDashoffset: len, strokeDasharray: "1.4 1.2" }, { strokeDashoffset: 0, duration: 3, ease: "power2.out", scrollTrigger: { trigger: l.closest(".tile"), start: "top 80%", once: true } }); });
   gsap.fromTo(".constellation span", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 1, ease: "back.out(2)", stagger: { each: .06, from: "random" }, scrollTrigger: { trigger: ".constellation", start: "top 85%", once: true } });
+
+  /* ---- Meet Ari: the words part and the image zooms in between them ---- */
+  const sz = $("[data-splitzoom]");
+  if (sz) {
+    const L = $("[data-sz-l]", sz), R = $("[data-sz-r]", sz), img = $("[data-sz-img]", sz), sub = $("[data-sz-sub]", sz);
+    const gap = () => parseFloat(getComputedStyle($(".splitzoom__title", sz)).columnGap) || 16;
+    const shift = () => (img.offsetWidth + gap()) / 2 - gap() * .25;
+    gsap.timeline({ scrollTrigger: { trigger: sz, start: "top top", end: "+=140%", pin: true, scrub: .8, anticipatePin: 1, invalidateOnRefresh: true } })
+      .fromTo(L, { x: () => shift() }, { x: 0, ease: "power2.inOut", duration: 1 }, 0)
+      .fromTo(R, { x: () => -shift() }, { x: 0, ease: "power2.inOut", duration: 1 }, 0)
+      .fromTo(img, { scale: 0, rotate: -8, borderRadius: 60 }, { scale: 1, rotate: 0, borderRadius: 22, ease: "power2.inOut", duration: 1 }, 0)
+      .fromTo(sub, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .4 }, .75)
+      .to({}, { duration: .35 });
+  }
 
   /* ---- Day in Vela: vertical scroll pans the day horizontally ---- */
   const mm = gsap.matchMedia();
@@ -625,6 +680,40 @@
       gsap.fromTo(m.querySelectorAll("time, h3, p"), { opacity: 0, x: 40 }, { opacity: 1, x: 0, stagger: .05, ease: "none", scrollTrigger: { trigger: m, containerAnimation: pan, start: "left 90%", end: "left 60%", scrub: true } });
     });
   });
+
+  /* ---- Horizon: a glowing curve sweeps the screen from sunrise to night ---- */
+  const hz = $("[data-horizon]");
+  if (hz) {
+    const top = $("[data-hz-top]", hz), bot = $("[data-hz-bottom]", hz);
+    $$(".hz-line", hz).forEach((l) => { l.innerHTML = `<span>${l.innerHTML}</span>`; });
+    const caps = [1, 2, 3].map((n) => $(`[data-hz-cap="${n}"]`, hz));
+    const vh = () => hz.offsetHeight || window.innerHeight;
+    const H = () => top.offsetHeight;
+    const K = .86; // the dark disc ends at 72% of the gradient radius: its edge sits 86% / 14% down the box
+    const edgeTop = (f) => () => f * vh() - K * H();        // bottom edge of the upper planet at f of the screen
+    const edgeBot = (f) => () => f * vh() - (1 - K) * H();  // top edge of the lower planet at f of the screen
+    const capIn = (c, at) => tl.fromTo($$(".hz-line > span", c), { yPercent: 110 }, { yPercent: 0, stagger: .05, duration: .5, ease: "power3.out", immediateRender: false }, at)
+      .fromTo(c, { opacity: 0 }, { opacity: 1, duration: .15, immediateRender: false, onStart: () => c.classList.add("is-live"), onReverseComplete: () => c.classList.remove("is-live") }, at)
+      .fromTo($$(".hz-btn", c), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .35, immediateRender: false }, at + .25);
+    const capOut = (c, at) => tl.to(c, { opacity: 0, y: -24, duration: .35, onComplete: () => c.classList.remove("is-live"), onReverseComplete: () => c.classList.add("is-live") }, at);
+    gsap.set(top, { y: edgeTop(.62)() });
+    gsap.set(bot, { y: edgeBot(1.2)() });
+    const tl = gsap.timeline({ defaults: { ease: "sine.inOut" }, scrollTrigger: { trigger: hz, start: "top top", end: "+=320%", pin: true, scrub: 1, anticipatePin: 1, invalidateOnRefresh: true } });
+    tl.fromTo(top, { y: edgeTop(.62) }, { y: edgeTop(.16), duration: 1 }, 0);
+    capIn(caps[0], .55);
+    tl.to({}, { duration: .5 });
+    capOut(caps[0], 1.55);
+    tl.to(top, { y: edgeTop(1.55), duration: .9, ease: "power2.in" }, 1.6)
+      .set(bot, { y: edgeBot(-.5) }, 2.5)
+      .set(top, { y: edgeTop(-.6) }, 2.5)
+      .to(bot, { y: edgeBot(.58), duration: 1 }, 2.55);
+    capIn(caps[1], 3.05);
+    capOut(caps[1], 3.9);
+    tl.to(bot, { y: edgeBot(-.6), duration: .9, ease: "power2.in" }, 3.95)
+      .to(top, { y: edgeTop(.9), duration: .9, ease: "power2.out" }, 4.75);
+    capIn(caps[2], 4.85);
+    tl.to({}, { duration: .5 });
+  }
 
   /* ---- Spaces strips: entrance stagger ---- */
   gsap.fromTo(".strip", { yPercent: 30, opacity: 0 }, { yPercent: 0, opacity: 1, clearProps: "transform", duration: 1.2, ease: EASE, stagger: .08, scrollTrigger: { trigger: ".strips", start: "top 85%", once: true } });
@@ -674,7 +763,7 @@
   }
 
   /* ---- Orbit + careers entrances ---- */
-  gsap.fromTo(".orbit", { scale: .6, opacity: 0, rotate: -40 }, { scale: 1, opacity: 1, rotate: 0, duration: 1.8, ease: EASE, scrollTrigger: { trigger: ".orbit", start: "top 85%", once: true } });
+  gsap.fromTo(".orbit", { scale: .6, opacity: 0, rotate: -40 }, { scale: 1, opacity: 1, rotate: 0, duration: 1.8, ease: EASE, clearProps: "transform", scrollTrigger: { trigger: ".orbit", start: "top 85%", once: true } });
   gsap.fromTo(".orbit__chip", { opacity: 0 }, { opacity: 1, duration: .8, stagger: .08, delay: .5, scrollTrigger: { trigger: ".orbit", start: "top 85%", once: true } });
   gsap.fromTo(".role", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: EASE, stagger: .08, clearProps: "transform", scrollTrigger: { trigger: ".roles", start: "top 85%", once: true } });
 
@@ -714,4 +803,6 @@
   }
 
   window.addEventListener("load", () => ScrollTrigger.refresh());
+  ScrollTrigger.sort();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { const a = $(".billing__opt.is-active"); a && movePill(a); ScrollTrigger.refresh(); });
 })();
