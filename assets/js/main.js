@@ -743,7 +743,6 @@
   });
 
   /* ---- Team portraits: parallax drift ---- */
-  $$(".person__img").forEach((img, i) => gsap.fromTo(img, { y: 30 + (i % 2) * 30 }, { y: -20 - (i % 2) * 30, ease: "none", scrollTrigger: { trigger: ".team__grid", start: "top bottom", end: "bottom top", scrub: true } }));
 
   /* ---- Voices: drag with inertia, buttons step ---- */
   const vp = $("[data-voices]"), vt = $("[data-voices-track]");
