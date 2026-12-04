@@ -700,7 +700,7 @@
     gsap.timeline({ scrollTrigger: { trigger: sz, start: "top top", end: "+=140%", pin: true, scrub: .8, anticipatePin: 1, invalidateOnRefresh: true } })
       .fromTo(L, { x: () => shift() }, { x: 0, ease: "power2.inOut", duration: 1 }, 0)
       .fromTo(R, { x: () => -shift() }, { x: 0, ease: "power2.inOut", duration: 1 }, 0)
-      .fromTo(img, { scale: 0, rotate: -8, borderRadius: 60 }, { scale: 1, rotate: 0, borderRadius: 22, ease: "power2.inOut", duration: 1 }, 0)
+      .fromTo(img, { scale: 0, rotate: -8 }, { scale: 1, rotate: 0, ease: "power2.inOut", duration: 1 }, 0)
       .fromTo(sub, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .4 }, .75)
       .to({}, { duration: .35 });
   }
