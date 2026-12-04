@@ -567,19 +567,26 @@
   const loader = $(".loader");
   const heroWords = splitWords($("[data-split-hero]"));
   gsap.set(heroWords, { yPercent: 115 });
-  const intro = gsap.timeline({ defaults: { ease: EASE } });
-  intro
-    .to(".loader__sail path", { strokeDashoffset: 0, duration: 1, ease: "power2.inOut", stagger: .15 })
-    .from(".loader__word", { x: -14, opacity: 0, duration: .7 }, "<.2")
-    .to(loader, { clipPath: "inset(0 0 100% 0)", duration: 1.1, ease: "expo.inOut" }, "+=.15")
-    .set(loader, { display: "none" })
-    .from(".sky", { scale: 1.12, duration: 2.2 }, "<-.6")
-    .to(heroWords, { yPercent: 0, duration: 1.3, stagger: .06 }, "<.25")
-    .to("[data-hero-fade]", { opacity: 1, y: 0, duration: 1, stagger: .12 }, "<.45")
-    .fromTo(".hero__stage-in", { opacity: 0, y: 80, rotateX: 18, scale: .94 }, { opacity: 1, y: 0, rotateX: 0, scale: 1, duration: 1.6, onStart: typeUrl }, "<-.3")
-    .from(".hero__float", { scale: .6, opacity: 0, duration: 1, stagger: .15, ease: "back.out(1.6)" }, "<.7")
-    .from(".nav__pill", { y: -30, opacity: 0, duration: 1 }, "<-.6");
-  gsap.set(loader, { clipPath: "inset(0 0 0% 0)" });
+  const returning = Boolean(store.get("vela-sail-seen"));
+  const openAt = returning ? .06 : .46;
+  const flight = returning ? .55 : 1.22;
+  const aperture = $(".loader__aperture", loader);
+  const light = $("#sail-dawn", loader);
+  const aimLight = (event) => {
+    const shift = (event.clientX / window.innerWidth - .5) * .65;
+    light.setAttribute("gradientTransform", `translate(${shift} 0)`);
+  };
+  if (finePointer) loader.addEventListener("pointermove", aimLight);
+  store.set("vela-sail-seen", "1");
+  const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
+  intro.fromTo(aperture, { attr: { transform: "scale(.01)" } },
+    { attr: { transform: "scale(30)" }, duration: flight, ease: "power2.inOut" }, openAt)
+    .set(loader, { display: "none", onComplete: () => loader.removeEventListener("pointermove", aimLight) })
+    .to(heroWords, { yPercent: 0, duration: .75, stagger: .035 }, openAt)
+    .to("[data-hero-fade]", { opacity: 1, y: 0, duration: .7, stagger: .06 }, openAt + .1)
+    .fromTo(".hero__stage-in", { opacity: 0, y: 24, scale: .97 },
+      { opacity: 1, y: 0, scale: 1, duration: .9, onStart: typeUrl }, openAt)
+    .from(".hero__float", { opacity: 0, duration: .65, stagger: .08 }, openAt + .35);
 
   /* ---- Hero pointer: sun follows, window tilts, floats parallax ---- */
   const hero = $("[data-hero]");
@@ -590,25 +597,43 @@
   const tiltX = gsap.quickTo(win, "rotationX", { duration: 1, ease: "power3.out" });
   const tiltY = gsap.quickTo(win, "rotationY", { duration: 1, ease: "power3.out" });
   const depthEls = $$("[data-depth]", hero).map((el) => ({ d: parseFloat(el.dataset.depth), x: gsap.quickTo(el, "x", { duration: 1.4, ease: "power3.out" }), y: gsap.quickTo(el, "y", { duration: 1.4, ease: "power3.out" }) }));
+  const ariLight = gsap.quickTo(win, "--ari-light", { duration: .42, ease: "sine.out" });
+  gsap.set(win, { "--ari-light": 0 });
+  let scrolled = false;
   if (finePointer) {
     hero.addEventListener("pointermove", (e) => {
       const r = hero.getBoundingClientRect();
       const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
       sunX(px); sunY(py);
-      tiltY((px - .5) * 14); tiltX(-(py - .5) * 10);
+      tiltY(scrolled ? 0 : (px - .5) * 14); tiltX(scrolled ? 0 : -(py - .5) * 10);
       const wr = win.getBoundingClientRect();
+      ariLight(gsap.utils.clamp(0, 1, ((e.clientX - wr.left) / wr.width - .45) * 2));
       win.style.setProperty("--gx", `${e.clientX - wr.left}px`);
       win.style.setProperty("--gy", `${e.clientY - wr.top}px`);
       depthEls.forEach((o) => { o.x((px - .5) * 40 * o.d); o.y((py - .5) * 30 * o.d); });
     });
-    hero.addEventListener("pointerleave", () => { tiltX(0); tiltY(0); sunX(.5); sunY(.4); depthEls.forEach((o) => { o.x(0); o.y(0); }); });
+    hero.addEventListener("pointerleave", () => { ariLight(0); tiltX(0); tiltY(0); sunX(.5); sunY(.4); depthEls.forEach((o) => { o.x(0); o.y(0); }); });
   }
 
-  // Hero exits: copy lifts away, the window settles back into the page
-  gsap.timeline({ scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true } })
-    .to(".hero__copy", { y: -90, opacity: 0, ease: "none" }, 0)
-    .to(".hero__stage", { y: 60, scale: .92, rotateX: 10, ease: "none" }, 0)
-    .to(".sky__sun", { yPercent: 30, ease: "none" }, 0);
+  if (!finePointer) {
+    const fadeReflection = gsap.delayedCall(1.2, () => ariLight(0)).pause();
+    win.addEventListener("pointerup", (event) => {
+      const rect = win.getBoundingClientRect();
+      win.style.setProperty("--gx", `${event.clientX - rect.left}px`);
+      win.style.setProperty("--gy", `${event.clientY - rect.top}px`);
+      ariLight(1);
+      fadeReflection.restart(true);
+    });
+  }
+
+  // Settle the browser as the hero scrolls away.
+  ScrollTrigger.create({
+    trigger: hero, start: "top top", end: "bottom top",
+    onUpdate: (self) => {
+      scrolled = self.progress > .02;
+      if (scrolled) { tiltX(0); tiltY(0); }
+    }
+  });
 
   /* ---- Scroll progress + nav behaviour ---- */
   gsap.to(".progress span", { scaleX: 1, ease: "none", scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: .3 } });
