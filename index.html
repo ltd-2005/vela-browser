@@ -16,10 +16,24 @@
 
 <!-- Intro curtain -->
 <div class="loader" aria-hidden="true">
-  <div class="loader__inner">
-    <svg class="loader__sail" viewBox="0 0 64 64"><path d="M20 52 C27 38 30 24 30 10 C40 22 46 36 46 52 Z"/><path d="M14 56 H50"/></svg>
-    <span class="loader__word">Vela</span>
-  </div>
+  <svg class="loader__portal" viewBox="-50 -50 100 100" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="sail-dawn" x1="0" y1="1" x2="1" y2="0" gradientUnits="objectBoundingBox">
+        <stop stop-color="#162842"/><stop offset=".38" stop-color="#46435b"/>
+        <stop offset=".52" stop-color="#ffb691"/><stop offset=".58" stop-color="#d47765"/>
+        <stop offset="1" stop-color="#202c49"/>
+      </linearGradient>
+      <mask id="sail-opening" maskUnits="userSpaceOnUse" x="-55" y="-55" width="110" height="110">
+        <rect x="-55" y="-55" width="110" height="110" fill="white"/>
+        <path class="loader__aperture" transform="scale(.01)" d="M-13 14 Q-3 -5 -3 -28 Q11 -13 13 14Z"/>
+      </mask>
+    </defs>
+    <g mask="url(#sail-opening)">
+      <rect x="-55" y="-55" width="110" height="110" fill="#101d31"/>
+      <path fill="url(#sail-dawn)" d="M-13 14 Q-3 -5 -3 -28 Q11 -13 13 14Z"/>
+      <path d="M-17 16H17" stroke="#efb79f" stroke-width=".35"/>
+    </g>
+  </svg>
 </div>
 
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -62,7 +76,7 @@
     <div class="sky__orb sky__orb--b" data-depth="-0.4"></div>
     <div class="sky__orb sky__orb--c" data-depth="0.9"></div>
     <div class="sky__beam"></div>
-    <div class="sky__horizon"></div>
+    <div class="sky__horizon" data-depth="0.22"></div>
   </div>
 
   <div class="hero__grid container">
