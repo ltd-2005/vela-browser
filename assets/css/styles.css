@@ -126,11 +126,8 @@ kbd { font-family: var(--f-mono); font-size: .85em; padding: 2px 7px; border: 1p
 .progress span { display: block; height: 100%; background: var(--ember); transform-origin: 0 50%; transform: scaleX(0); }
 
 /* ---------- Loader ---------- */
-.loader { position: fixed; inset: 0; z-index: var(--z-loader); background: var(--bg); display: grid; place-items: center; }
-.loader__inner { display: flex; align-items: center; gap: 14px; }
-.loader__sail { width: 56px; height: 56px; fill: none; stroke: var(--ember); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.loader__sail path { stroke-dasharray: 200; stroke-dashoffset: 200; }
-.loader__word { font-family: var(--f-display); font-stretch: 120%; font-weight: 700; font-size: 2.4rem; letter-spacing: -.04em; }
+.loader { position: fixed; inset: 0; z-index: var(--z-loader); }
+.loader__portal { display: block; width: 100%; height: 100%; }
 .no-js .loader, .reduced .loader { display: none; }
 
 /* ---------- Buttons ---------- */
@@ -276,6 +273,10 @@ kbd { font-family: var(--f-mono); font-size: .85em; padding: 2px 7px; border: 1p
 .hero__sub { margin-top: 26px; font-size: clamp(1.05rem, 1.35vw, 1.22rem); color: var(--ink-2); max-width: 40ch; }
 .hero__ctas { margin-top: 34px; display: flex; flex-wrap: wrap; gap: 12px; }
 
+.sky__horizon::before { content: ""; position: absolute; width: 134%; height: 34vh; left: -17%; top: -3vh; border-radius: 50% 50% 0 0; border-top: 1px solid rgba(255,255,255,.8); background: linear-gradient(to bottom, rgba(248,166,137,.36), transparent 55%); box-shadow: 0 -10px 45px rgba(255,201,167,.34); }
+:root[data-theme="dark"] .sky__horizon::before { background: linear-gradient(to bottom, #493346, transparent 65%); box-shadow: 0 -8px 38px #7a494e; }
+.ari { position: relative; }
+.ari::before { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: linear-gradient(112deg, transparent 12%, var(--ember-soft), transparent 85%); opacity: var(--ari-light, 0); box-shadow: inset 1px 0 var(--ember); }
 .hero__stage { position: relative; perspective: 1400px; }
 .window {
   --rx: 0deg; --ry: 0deg; --gx: 50%; --gy: 30%;
@@ -289,7 +290,8 @@ kbd { font-family: var(--f-mono); font-size: .85em; padding: 2px 7px; border: 1p
 }
 :root[data-theme="dark"] .window { border-color: rgba(255, 255, 255, .1); box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, .08); }
 .window__glare { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3;
-  background: radial-gradient(600px circle at var(--gx) var(--gy), rgba(255, 255, 255, .45), transparent 45%); mix-blend-mode: soft-light; }
+  background: linear-gradient(112deg, transparent 33%, rgba(255,255,255,.23) 47%, transparent 57%) var(--gx) 0 / 180% 100%,
+    radial-gradient(440px circle at var(--gx) var(--gy), rgba(255,235,216,.4), transparent 50%); }
 .window__bar { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
 .window__dots { display: flex; gap: 6px; }
 .window__dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line-2); }
