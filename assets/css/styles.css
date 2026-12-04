@@ -5,7 +5,6 @@
    ========================================================================== */
 
 @font-face { font-family: "Archivo"; src: url("../fonts/archivo-wdth.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-style: normal; font-display: swap; }
-@font-face { font-family: "Archivo"; src: url("../fonts/archivo-wdth-italic.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-style: italic; font-display: swap; }
 @font-face { font-family: "Geist"; src: url("../fonts/geist.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Geist Mono"; src: url("../fonts/geist-mono.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 
@@ -273,7 +272,7 @@ kbd { font-family: var(--f-mono); font-size: .85em; padding: 2px 7px; border: 1p
   font-family: var(--f-display); font-stretch: 116%; font-weight: 640;
   font-size: clamp(2.6rem, 5.4vw, 5.3rem); line-height: 1.0; letter-spacing: -.045em; text-wrap: balance;
 }
-.hero__title em { font-style: italic; font-weight: 520; color: var(--ember); padding-right: .06em; }
+.hero__title em { font-style: normal; font-weight: 520; color: var(--ember); padding-right: .06em; }
 .hero__sub { margin-top: 26px; font-size: clamp(1.05rem, 1.35vw, 1.22rem); color: var(--ink-2); max-width: 40ch; }
 .hero__ctas { margin-top: 34px; display: flex; flex-wrap: wrap; gap: 12px; }
 
@@ -352,7 +351,7 @@ kbd { font-family: var(--f-mono); font-size: .85em; padding: 2px 7px; border: 1p
 .marquee__track { display: flex; width: max-content; gap: 72px; padding-right: 72px; will-change: transform; }
 .logo { display: inline-flex; align-items: center; gap: 10px; font-family: var(--f-display); font-stretch: 105%; font-weight: 650; font-size: 1.25rem; letter-spacing: -.02em; color: var(--ink-3); white-space: nowrap; transition: color .3s; }
 .logo svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
-.logo--serif { font-style: italic; font-stretch: 90%; font-weight: 520; }
+.logo--serif { font-style: normal; font-stretch: 90%; font-weight: 520; }
 .logo--wide { font-stretch: 125%; font-size: 1.05rem; font-weight: 700; }
 .logo:hover { color: var(--ink); }
 
