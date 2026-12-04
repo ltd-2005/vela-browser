@@ -1,7 +1,7 @@
 /* ==========================================================================
    Vela, by Fieldglass Labs (fictional)
    Design tokens. Shape rule: interactive controls are full pills,
-   surfaces and cards are 22px, media inside cards are 14px.
+   surfaces and cards are 11px, media inside cards are 7px.
    ========================================================================== */
 
 @font-face { font-family: "Archivo"; src: url("../fonts/archivo-wdth.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-style: normal; font-display: swap; }
@@ -484,7 +484,7 @@ kbd { font-family: var(--f-mono); font-size: .85em; padding: 2px 7px; border: 1p
 .spaces .section-title { margin-bottom: 48px; max-width: 20ch; }
 .strips { display: flex; gap: 12px; height: clamp(420px, 60vh, 560px); }
 .strip {
-  position: relative; flex: 1; min-width: 0; border-radius: 22px; overflow: hidden; text-align: left;
+  position: relative; flex: 1; min-width: 0; border-radius: var(--r-card); overflow: hidden; text-align: left;
   transition: flex .9s var(--ease-out);
 }
 .strip.is-open { flex: 4.2; }
@@ -626,7 +626,7 @@ kbd { font-family: var(--f-mono); font-size: .85em; padding: 2px 7px; border: 1p
 .privacy { padding: clamp(80px, 10vw, 140px) 0; background: linear-gradient(180deg, var(--bg), var(--bg-2)); }
 .privacy__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
 .layers { margin-top: 40px; display: grid; gap: 10px; }
-.layer { display: block; width: 100%; text-align: left; border-radius: 22px; background: var(--surface); border: 1px solid var(--line); padding: 4px 22px; transition: border-color .4s, box-shadow .5s var(--ease-out); }
+.layer { display: block; width: 100%; text-align: left; border-radius: var(--r-card); background: var(--surface); border: 1px solid var(--line); padding: 4px 22px; transition: border-color .4s, box-shadow .5s var(--ease-out); }
 .layer:hover { border-color: var(--line-2); }
 .layer.is-active { border-color: color-mix(in srgb, var(--ember) 45%, transparent); box-shadow: 0 20px 40px -28px rgba(242, 85, 44, .6); }
 .layer__head { display: flex; align-items: center; gap: 12px; height: 60px; }
@@ -694,7 +694,7 @@ kbd { font-family: var(--f-mono); font-size: .85em; padding: 2px 7px; border: 1p
 /* ---------- Gallery ---------- */
 .gallery { padding: clamp(80px, 10vw, 140px) 0; }
 .masonry { margin-top: 48px; columns: 3 280px; column-gap: 18px; }
-.shot { position: relative; display: block; width: 100%; margin-bottom: 18px; break-inside: avoid; border-radius: 22px; overflow: hidden; text-align: left; }
+.shot { position: relative; display: block; width: 100%; margin-bottom: 18px; break-inside: avoid; border-radius: var(--r-card); overflow: hidden; text-align: left; }
 .shot .ph { aspect-ratio: 4 / 3; border-radius: inherit; transition: transform 1s var(--ease-out), filter .6s; }
 .shot--tall .ph { aspect-ratio: 3 / 4; }
 .shot--wide .ph { aspect-ratio: 16 / 10; }
