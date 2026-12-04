@@ -300,13 +300,15 @@
     android: ["Vela for Android", "Android 11 or later. Ari runs on device on most phones from 2021 onward.", "Get it on Google Play"]
   };
   const osTabs = $$("[data-os]");
+  let panelTransition;
   osTabs.forEach((t) => t.addEventListener("click", () => {
     osTabs.forEach((x) => { x.classList.toggle("is-active", x === t); x.setAttribute("aria-selected", String(x === t)); });
     const [title, meta, cta] = OS[t.dataset.os];
     const panel = $("[data-os-panel]");
     const apply = () => { $("[data-os-title]").textContent = title; $("[data-os-meta]").textContent = meta; $("[data-os-btn] .btn__label").textContent = cta; };
     if (hasGsap && !reduced) {
-      gsap.timeline().to(panel.children, { y: -8, opacity: 0, duration: .2, stagger: .03, ease: "power2.in", onComplete: apply })
+      if (panelTransition) panelTransition.kill();
+      panelTransition = gsap.timeline().to(panel.children, { y: -8, opacity: 0, duration: .2, stagger: .03, ease: "power2.in", onComplete: apply })
         .to(panel.children, { y: 0, opacity: 1, duration: .5, stagger: .05, ease: "power3.out" });
     } else apply();
   }));
@@ -314,15 +316,25 @@
   // FAQ smooth expand / collapse
   $$("[data-faq] details, .role").forEach((d) => {
     const sum = $("summary", d), body = $(".faq__a, .role__body", d);
+    let expanded = d.open;
     sum.addEventListener("click", (e) => {
       if (!hasGsap || reduced) return;
       e.preventDefault();
-      if (d.open) {
-        gsap.to(body, { height: 0, opacity: 0, duration: .5, ease: "power3.inOut", onComplete: () => { d.open = false; gsap.set(body, { clearProps: "all" }); } });
-      } else {
+      expanded = !expanded;
+      gsap.killTweensOf(body);
+      if (!d.open) {
         d.open = true;
-        gsap.fromTo(body, { height: 0, opacity: 0 }, { height: "auto", opacity: 1, duration: .7, ease: "expo.out", onComplete: () => gsap.set(body, { clearProps: "all" }) });
+        gsap.set(body, { height: 0, opacity: 0 });
       }
+      gsap.to(body, {
+        height: expanded ? "auto" : 0, opacity: expanded ? 1 : 0,
+        duration: .45, ease: "power2.inOut",
+        onComplete: () => {
+          d.open = expanded;
+          gsap.set(body, { clearProps: "height,opacity" });
+          ScrollTrigger.refresh(true);
+        }
+      });
     });
   });
 
@@ -443,7 +455,7 @@
 
   // Careers: a preview image follows the pointer over each role
   const peek = $("[data-role-peek]");
-  if (peek && finePointer) {
+  if (peek && finePointer && !reduced) {
     let px = 0, py = 0, cx = 0, cy = 0, raf = null;
     const follow = () => { cx += (px - cx) * .14; cy += (py - cy) * .14; peek.style.transform = `translate(${cx + 24}px, ${cy - 110}px) rotate(${(px - cx) * .04}deg)`; raf = requestAnimationFrame(follow); };
     $$(".role summary").forEach((sum) => {
@@ -489,7 +501,7 @@
   // Generic reveals, batched so siblings cascade
   const revealCfg = {
     rise: { opacity: 1, y: 0, scale: 1, duration: 1.1, ease: EASE },
-    clip: { clipPath: "inset(0% 0% 0% 0% round 22px)", opacity: 1, duration: 1.4, ease: EASE }
+    clip: { clipPath: (_, el) => `inset(0% 0% 0% 0% round ${getComputedStyle(el).borderTopLeftRadius})`, opacity: 1, duration: 1.4, ease: EASE }
   };
   const finishReveal = function () { this.targets().forEach((t) => { t.classList.add("is-revealed"); gsap.set(t, { clearProps: "transform,opacity,clipPath" }); }); };
   Object.keys(revealCfg).forEach((kind) => {
@@ -614,14 +626,13 @@
   /* ---- Marquee with scroll-velocity boost ---- */
   if (mTrack) {
     const loop = gsap.to(mTrack, { xPercent: -50, duration: 38, ease: "none", repeat: -1 });
-    let boost = gsap.to(loop, { timeScale: 1, duration: .1 });
+    const speed = gsap.quickTo(loop, "timeScale", { duration: .45, ease: "sine.out" });
+    const settle = gsap.delayedCall(.12, () => speed(1)).pause();
     ScrollTrigger.create({
       trigger: ".press", start: "top bottom", end: "bottom top",
       onUpdate: (self) => {
-        const v = gsap.utils.clamp(-6, 6, self.getVelocity() / 250);
-        boost.kill();
-        loop.timeScale(v === 0 ? 1 : (v > 0 ? 1 + v : -1 + v));
-        boost = gsap.to(loop, { timeScale: v < 0 ? -1 : 1, duration: 1.2, ease: "power2.out" });
+        speed(1 + Math.min(1.5, Math.abs(self.getVelocity()) / 1200));
+        settle.restart(true);
       }
     });
   }
@@ -640,7 +651,7 @@
   const cards = $$(".stack__card");
   cards.forEach((card, i) => {
     gsap.from(card.querySelectorAll(".stack__text > *"), { y: 30, opacity: 0, duration: 1, stagger: .08, ease: EASE, scrollTrigger: { trigger: card, start: "top 75%", once: true } });
-    gsap.fromTo($(".stack__img", card), { clipPath: "inset(10% 10% 10% 10% round 14px)", scale: 1.06 }, { clipPath: "inset(0% 0% 0% 0% round 14px)", scale: 1, duration: 1.4, ease: EASE, scrollTrigger: { trigger: card, start: "top 70%", once: true } });
+    gsap.fromTo($(".stack__img", card), { clipPath: "inset(10% 10% 10% 10% round 7px)", scale: 1.06 }, { clipPath: "inset(0% 0% 0% 0% round 7px)", scale: 1, duration: 1.4, ease: EASE, scrollTrigger: { trigger: card, start: "top 70%", once: true } });
     const next = cards[i + 1];
     if (!next) return;
     gsap.fromTo(card, { scale: 1, "--dim": 0 }, { scale: .9 + i * .02, "--dim": 1, ease: "none", scrollTrigger: { trigger: next, start: "top 85%", end: "top 20%", scrub: true } });
@@ -775,7 +786,7 @@
 
   /* ---- CTA: the frame opens up as it arrives, light follows the pointer ---- */
   const cta = $("[data-cta]");
-  gsap.to(cta, { clipPath: "inset(0% 0% 0% 0% round 36px)", ease: "none", scrollTrigger: { trigger: cta, start: "top 95%", end: "top 30%", scrub: true } });
+  gsap.to(cta, { clipPath: "inset(0% 0% 0% 0% round 18px)", ease: "none", scrollTrigger: { trigger: cta, start: "top 95%", end: "top 30%", scrub: true } });
   gsap.from(".signup", { y: 30, opacity: 0, duration: 1, ease: EASE, scrollTrigger: { trigger: ".signup", start: "top 92%", once: true } });
   if (finePointer) {
     const cx = gsap.quickTo(cta, "--mx", { duration: .8, ease: "power3.out" });
