@@ -703,9 +703,12 @@
     const K = .86; // the dark disc ends at 72% of the gradient radius: its edge sits 86% / 14% down the box
     const edgeTop = (f) => () => f * vh() - K * H();        // bottom edge of the upper planet at f of the screen
     const edgeBot = (f) => () => f * vh() - (1 - K) * H();  // top edge of the lower planet at f of the screen
-    const capIn = (c, at) => tl.fromTo($$(".hz-line > span", c), { yPercent: 110 }, { yPercent: 0, stagger: .05, duration: .5, ease: "power3.out", immediateRender: false }, at)
-      .fromTo(c, { opacity: 0 }, { opacity: 1, duration: .15, immediateRender: false, onStart: () => c.classList.add("is-live"), onReverseComplete: () => c.classList.remove("is-live") }, at)
-      .fromTo($$(".hz-btn", c), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .35, immediateRender: false }, at + .25);
+    const capIn = (c, at) => {
+      tl.fromTo($$(".hz-line > span", c), { yPercent: 110 }, { yPercent: 0, stagger: .05, duration: .5, ease: "power3.out", immediateRender: false }, at)
+      .fromTo(c, { opacity: 0 }, { opacity: 1, duration: .15, immediateRender: false, onStart: () => c.classList.add("is-live"), onReverseComplete: () => c.classList.remove("is-live") }, at);
+      const button = $(".hz-btn", c);
+      if (button) tl.fromTo(button, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .35, immediateRender: false }, at + .25);
+    };
     const capOut = (c, at) => tl.to(c, { opacity: 0, y: -24, duration: .35, onComplete: () => c.classList.remove("is-live"), onReverseComplete: () => c.classList.add("is-live") }, at);
     gsap.set(top, { y: edgeTop(.62)() });
     gsap.set(bot, { y: edgeBot(1.2)() });
