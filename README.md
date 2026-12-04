@@ -1,45 +1,30 @@
-# Vela landing page
+# Vela Browser
 
-A publish-ready landing page for **Vela**, a fictional AI browser made by the fictional company **Fieldglass Labs**. Vela's built-in assistant is called **Ari**.
+[Visit the Vela website on GitHub Pages](https://ltd2005the1st-source.github.io/vela-browser/)
 
-## Run it
+Vela is a fictional browser from Fieldglass Labs. Its landing page introduces Ari, a built-in assistant designed to read a page, compare information across tabs, and help you act on what you find. Scroll through the product demos to explore Ari, Spaces, and Reader, or use the theme toggle to see Vela at night.
 
-It is a static site with no build step. Open `index.html` directly, or serve the folder:
+## Run locally
 
-```bash
+From the repository root, start a static server and open [localhost on port 8000](http://localhost:8000/).
+
+```sh
 python3 -m http.server 8000
-# then visit http://localhost:8000
 ```
 
-To publish, push the folder to GitHub and turn on GitHub Pages (Settings, Pages, deploy from the main branch, root folder). Netlify and Vercel also work with no configuration.
+You can also open `index.html` directly. The site bundles its fonts and animation libraries and requires no build step.
 
-## What's inside
+## Edit the site
 
-```
-index.html              all page content and sections
-assets/css/styles.css   design tokens, layout, light and night themes, responsive rules
-assets/js/main.js       interactions, scroll choreography, smooth scrolling
-assets/vendor/          GSAP 3.12.5, ScrollTrigger and Lenis 1.1.13 (bundled, no CDN needed)
-assets/fonts/           Archivo (variable width), Geist, Geist Mono (self-hosted, OFL)
-```
+| File or folder | Contents |
+| --- | --- |
+| `index.html` | Page copy, product demos, and section markup |
+| `assets/css/styles.css` | Layout, typography, responsive styles, and themes |
+| `assets/js/main.js` | Interactive controls and scroll animations |
+| `assets/vendor/` | GSAP, ScrollTrigger, and Lenis |
+| `assets/fonts/` | Self-hosted Archivo, Geist, and Geist Mono |
+| `IMAGE-PROMPTS.md` | Art direction for the site's imagery |
 
-## Replacing the placeholder images
+## Publish with GitHub Pages
 
-Every image is a `<figure class="ph ...">` with a `data-ph` attribute describing the intended photo and its aspect ratio, for example:
-
-```html
-<figure class="ph ph--dawn stack__img" data-ph="Ari side panel answering a question (16:10)"></figure>
-```
-
-To use a real image, put an `<img>` inside the figure and remove the `data-ph` text:
-
-```html
-<figure class="ph stack__img"><img src="assets/img/ari-panel.jpg" alt="Ari answering a question with a citation" style="width:100%;height:100%;object-fit:cover"></figure>
-```
-
-## Notes
-
-- Light theme by default, with a night theme toggle in the navigation (remembered per visitor).
-- All motion is switched off for visitors who set "reduce motion" in their system settings.
-- Icons are Phosphor (MIT), inlined as SVG.
-- The company, people, press outlets and testimonials are invented for this concept.
+Open [the repository’s Pages settings](https://github.com/ltd2005the1st-source/vela-browser/settings/pages), choose **Deploy from a branch**, select **main** and **/ (root)**, and save. Once enabled, GitHub Pages publishes updates pushed to `main`.
