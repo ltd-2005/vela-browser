@@ -398,7 +398,8 @@
   $$("[data-gallery] .shot").forEach((s) => s.addEventListener("click", () => {
     const ph = $(".ph", s), media = $("[data-lightbox-media]", lightbox);
     media.className = ph.className + " modal__media";
-    media.dataset.ph = ph.dataset.ph;
+    const src = $("img", ph), dest = $("img", media);
+    if (src && dest) { dest.src = src.src; dest.alt = src.alt; }
     $("[data-lightbox-caption]", lightbox).textContent = s.dataset.caption;
     openModal(lightbox, s);
   }));
@@ -462,7 +463,8 @@
     $$(".role summary").forEach((sum) => {
       const role = sum.parentElement;
       sum.addEventListener("pointerenter", (e) => {
-        peek.className = `role-peek ph ${role.dataset.tone} is-on`;
+        peek.className = `role-peek ph ph--art ${role.dataset.tone} is-on`;
+        if (role.dataset.art) $("img", peek).src = role.dataset.art;
         if (!raf) { cx = px = e.clientX; cy = py = e.clientY; follow(); }
       });
       sum.addEventListener("pointermove", (e) => { px = e.clientX; py = e.clientY; });

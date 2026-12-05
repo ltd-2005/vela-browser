@@ -23,7 +23,7 @@ You can also open `index.html` directly. The site bundles its fonts and animatio
 | `assets/js/main.js` | Interactive controls and scroll animations |
 | `assets/vendor/` | GSAP, ScrollTrigger, and Lenis |
 | `assets/fonts/` | Self-hosted Archivo, Geist, and Geist Mono |
-| `IMAGE-PROMPTS.md` | Art direction for the site's imagery |
+| `IMAGE-PROMPTS.md` | Notes on the vector concept screens in assets/img |
 
 ## Publish with GitHub Pages
 
