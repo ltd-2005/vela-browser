@@ -7,6 +7,7 @@
   const root = document.documentElement;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const phone = window.matchMedia("(max-width: 767px)").matches;
   const hasGsap = typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined";
   root.classList.remove("no-js");
   root.classList.add(reduced || !hasGsap ? "reduced" : "js");
@@ -68,7 +69,7 @@
 
   /* ---------------- Smooth scrolling ---------------- */
   let lenis = null;
-  if (!reduced && hasGsap && typeof window.Lenis !== "undefined") {
+  if (!reduced && finePointer && hasGsap && typeof window.Lenis !== "undefined") {
     lenis = new Lenis({ duration: 1.25, easing: (t) => 1 - Math.pow(1 - t, 4), smoothWheel: true });
     lenis.on("scroll", ScrollTrigger.update);
     gsap.ticker.add((t) => lenis.raf(t * 1000));
@@ -678,7 +679,7 @@
     gsap.from(card.querySelectorAll(".stack__text > *"), { y: 30, opacity: 0, duration: 1, stagger: .08, ease: EASE, scrollTrigger: { trigger: card, start: "top 75%", once: true } });
     gsap.fromTo($(".stack__img", card), { clipPath: "inset(10% 10% 10% 10% round 7px)", scale: 1.06 }, { clipPath: "inset(0% 0% 0% 0% round 7px)", scale: 1, duration: 1.4, ease: EASE, scrollTrigger: { trigger: card, start: "top 70%", once: true } });
     const next = cards[i + 1];
-    if (!next) return;
+    if (!next || phone) return;
     gsap.fromTo(card, { scale: 1, "--dim": 0 }, { scale: .9 + i * .02, "--dim": 1, ease: "none", scrollTrigger: { trigger: next, start: "top 85%", end: "top 20%", scrub: true } });
   });
 
@@ -693,7 +694,7 @@
 
   /* ---- Meet Ari: the words part and the image zooms in between them ---- */
   const sz = $("[data-splitzoom]");
-  if (sz) {
+  if (sz && !phone) {
     const L = $("[data-sz-l]", sz), R = $("[data-sz-r]", sz), img = $("[data-sz-img]", sz), sub = $("[data-sz-sub]", sz);
     const gap = () => parseFloat(getComputedStyle($(".splitzoom__title", sz)).columnGap) || 16;
     const shift = () => (img.offsetWidth + gap()) / 2 - gap() * .25;
@@ -717,42 +718,12 @@
     });
   });
 
-  /* ---- Horizon: a glowing curve sweeps the screen from sunrise to night ---- */
-  const hz = $("[data-horizon]");
-  if (hz) {
-    const top = $("[data-hz-top]", hz), bot = $("[data-hz-bottom]", hz);
-    $$(".hz-line", hz).forEach((l) => { l.innerHTML = `<span>${l.innerHTML}</span>`; });
-    const caps = [1, 2, 3].map((n) => $(`[data-hz-cap="${n}"]`, hz));
-    const vh = () => hz.offsetHeight || window.innerHeight;
-    const H = () => top.offsetHeight;
-    const K = .86; // the dark disc ends at 72% of the gradient radius: its edge sits 86% / 14% down the box
-    const edgeTop = (f) => () => f * vh() - K * H();        // bottom edge of the upper planet at f of the screen
-    const edgeBot = (f) => () => f * vh() - (1 - K) * H();  // top edge of the lower planet at f of the screen
-    const capIn = (c, at) => {
-      tl.fromTo($$(".hz-line > span", c), { yPercent: 110 }, { yPercent: 0, stagger: .05, duration: .5, ease: "power3.out", immediateRender: false }, at)
-      .fromTo(c, { opacity: 0 }, { opacity: 1, duration: .15, immediateRender: false, onStart: () => c.classList.add("is-live"), onReverseComplete: () => c.classList.remove("is-live") }, at);
-      const button = $(".hz-btn", c);
-      if (button) tl.fromTo(button, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .35, immediateRender: false }, at + .25);
-    };
-    const capOut = (c, at) => tl.to(c, { opacity: 0, y: -24, duration: .35, onComplete: () => c.classList.remove("is-live"), onReverseComplete: () => c.classList.add("is-live") }, at);
-    gsap.set(top, { y: edgeTop(.62)() });
-    gsap.set(bot, { y: edgeBot(1.2)() });
-    const tl = gsap.timeline({ defaults: { ease: "sine.inOut" }, scrollTrigger: { trigger: hz, start: "top top", end: "+=320%", pin: true, scrub: 1, anticipatePin: 1, invalidateOnRefresh: true } });
-    tl.fromTo(top, { y: edgeTop(.62) }, { y: edgeTop(.16), duration: 1 }, 0);
-    capIn(caps[0], .55);
-    tl.to({}, { duration: .5 });
-    capOut(caps[0], 1.55);
-    tl.to(top, { y: edgeTop(1.55), duration: .9, ease: "power2.in" }, 1.6)
-      .set(bot, { y: edgeBot(-.5) }, 2.5)
-      .set(top, { y: edgeTop(-.6) }, 2.5)
-      .to(bot, { y: edgeBot(.58), duration: 1 }, 2.55);
-    capIn(caps[1], 3.05);
-    capOut(caps[1], 3.9);
-    tl.to(bot, { y: edgeBot(-.6), duration: .9, ease: "power2.in" }, 3.95)
-      .to(top, { y: edgeTop(.9), duration: .9, ease: "power2.out" }, 4.75);
-    capIn(caps[2], 4.85);
-    tl.to({}, { duration: .5 });
-  }
+  /* ---- Section cards: fast ease-out rise as each card enters ---- */
+  $$("[data-card-rise]").forEach((el) => {
+    ScrollTrigger.create({ trigger: el, start: "top 92%", once: true, onEnter: () => {
+      gsap.to(el, { opacity: 1, y: 0, scale: 1, duration: .7, ease: "power4.out", onComplete: () => { el.classList.add("is-revealed"); gsap.set(el, { clearProps: "transform,opacity" }); } });
+    } });
+  });
 
   /* ---- Spaces strips: entrance stagger ---- */
   gsap.fromTo(".strip", { yPercent: 30, opacity: 0 }, { yPercent: 0, opacity: 1, clearProps: "transform", duration: 1.2, ease: EASE, stagger: .08, scrollTrigger: { trigger: ".strips", start: "top 85%", once: true } });

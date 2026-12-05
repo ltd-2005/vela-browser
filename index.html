@@ -71,12 +71,6 @@
 <!-- ============ HERO ============ -->
 <section class="hero" id="top" data-hero>
   <div class="sky" aria-hidden="true">
-    <div class="sky__sun"></div>
-    <div class="sky__orb sky__orb--a" data-depth="0.6"></div>
-    <div class="sky__orb sky__orb--b" data-depth="-0.4"></div>
-    <div class="sky__orb sky__orb--c" data-depth="0.9"></div>
-    <div class="sky__beam"></div>
-    <div class="sky__horizon" data-depth="0.22"></div>
   </div>
 
   <div class="hero__grid container">
@@ -316,22 +310,17 @@
   </div>
 </section>
 
-<!-- ============ HORIZON (light to night) ============ -->
-<section class="horizon" id="horizon" data-horizon aria-label="From sunrise to night with Vela">
-  <div class="horizon__stage">
-    <div class="horizon__planet horizon__planet--bottom" data-hz-bottom aria-hidden="true"></div>
-    <div class="horizon__planet horizon__planet--top" data-hz-top aria-hidden="true"></div>
-    <div class="horizon__cap horizon__cap--1" data-hz-cap="1">
-      <h2 class="horizon__title"><span class="hz-line">Up before the inbox</span><span class="hz-line hz-line--soft">the morning, already read</span></h2>
-      <p class="horizon__note"><span class="hz-line">Six sites summarized, two bills flagged, one ferry delay.</span><span class="hz-line"><strong>Waiting when you open the lid.</strong></span></p>
-      <a href="#day" class="btn btn--primary btn--sm hz-btn"><span class="btn__label">See a day in Vela</span></a>
-    </div>
-    <div class="horizon__cap horizon__cap--2" data-hz-cap="2">
-      <h2 class="horizon__title"><span class="hz-line">The last tab of the day</span><span class="hz-line hz-line--soft">closes itself, gently</span></h2>
-    </div>
-    <div class="horizon__cap horizon__cap--3" data-hz-cap="3">
-      <h2 class="horizon__title"><span class="hz-line">Past the horizon</span><span class="hz-line hz-line--soft">the web gets quieter</span></h2>
-      <p class="horizon__note"><span class="hz-line">Vela 1.0 is free on every platform.</span><span class="hz-line"><strong>No account, no tracking.</strong></span></p>
+<!-- ============ NIGHT CARD (rises over the section above) ============ -->
+<section class="nightcard" id="horizon" aria-label="Vela is free on every platform">
+  <div class="container">
+    <div class="nightcard__card" data-card-rise>
+      <p class="eyebrow nightcard__eyebrow">Free on every platform</p>
+      <h2 class="nightcard__title">Past the horizon,<br><span>the web gets quieter.</span></h2>
+      <p class="nightcard__note">Vela 1.0 is free on every platform. <strong>No account, no tracking.</strong></p>
+      <div class="nightcard__actions">
+        <a href="#download" class="btn btn--primary"><span class="btn__label">Download Vela</span></a>
+        <a href="#day" class="btn btn--ghost nightcard__ghost"><span class="btn__label">See a day in Vela</span></a>
+      </div>
     </div>
   </div>
 </section>
