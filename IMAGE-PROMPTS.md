@@ -9,6 +9,8 @@ A few notes before you start:
 - Image generators are bad at screen text, so every screen is described as a simplified interface with placeholder lines. That keeps the images clean and avoids garbled lettering.
 - Everyone pictured is fictional, including the team and the older man in the film poster. Don't add the name of a real person or brand to any prompt.
 - Export as JPEG or WebP at about 80% quality. The sizes given are minimums; larger is fine.
+- Checked against the current site: every image slot is covered, with no extra prompts. The four careers photos share one hover preview, so you can generate all four (one per role) or just one. On phones the Ari card images, the careers preview and gallery shots 5 to 7 are hidden, so those matter most on desktop.
+- The hero, the Meet Ari reveal and the night card at the bottom of the page are CSS and need no images. Team and testimonials follow the earlier decisions: one 21:9 team photo, no founders photo, no avatars.
 - To place an image, follow the "Replacing the placeholder images" section in `README.md`. The suggested file names assume a folder at `assets/img/`.
 
 There are 33 prompts in all.
