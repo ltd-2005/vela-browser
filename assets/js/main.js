@@ -138,7 +138,86 @@
       busy = false; chips.forEach((c) => (c.disabled = false));
     }
   }
-  chips.forEach((c) => c.addEventListener("click", () => ask(+c.dataset.ask)));
+  chips.forEach((c) => c.addEventListener("click", () => { stopDemo(); ask(+c.dataset.ask); }));
+
+  /* ---- Live loop inside the hero window: type, read, answer, book, repeat ---- */
+  const typedEl = $("[data-ari-typed]");
+  const sendBtn = $(".ari__send");
+  const mark = $("[data-ari-mark]");
+  const heroEl = $("[data-hero]");
+  let demoRun = 0, heroVisible = true;
+  if (heroEl && "IntersectionObserver" in window) new IntersectionObserver((e) => { heroVisible = e[0].isIntersecting; }).observe(heroEl);
+  function stopDemo() {
+    demoRun++;
+    if (typedEl) typedEl.textContent = "";
+    if (mark) mark.classList.remove("is-read");
+  }
+  const el = (cls, html) => { const n = document.createElement("p"); n.className = cls; if (html) n.innerHTML = html; return n; };
+  const BOOK_STEPS = ["Found the route", "Filled in 4 fields", "Waiting for you"];
+  const STEPS_HTML = `<span class="steps">${BOOK_STEPS.map((t) => `<span class="step">${t}</span>`).join("")}</span><span class="ari__confirm">Review and confirm</span>`;
+  const ANS1 = 'Late February: the light is back and the crowds aren\'t. Ferries run twice a day from Bodø.<span class="cite">¶2</span>';
+  function demoFinalState() {
+    if (!log) return;
+    log.replaceChildren(
+      el("ari__msg ari__msg--me", "When is the best week to go?"),
+      el("ari__msg ari__msg--ari", ANS1),
+      el("ari__msg ari__msg--me", "Book the 7:40 ferry"),
+      el("ari__msg ari__msg--ari", `Booked. Nothing left your device until you pressed confirm.<br><span class="ari__confirm is-pressed">Booked</span>`)
+    );
+    if (mark) mark.classList.add("is-read");
+  }
+  async function demoLoop() {
+    if (!log || !typedEl) return;
+    const token = ++demoRun;
+    const wait = async (ms) => {
+      await new Promise((r) => setTimeout(r, ms));
+      while (!heroVisible && token === demoRun) await new Promise((r) => setTimeout(r, 250));
+      if (token !== demoRun) throw 0;
+    };
+    const typeIn = async (text) => {
+      for (let i = 1; i <= text.length; i++) { typedEl.textContent = text.slice(0, i); await wait(34 + Math.random() * 38); }
+      await wait(420);
+      sendBtn.classList.add("is-press"); await wait(140); sendBtn.classList.remove("is-press");
+      typedEl.textContent = "";
+    };
+    const say = (node) => { log.appendChild(node); gsap.from(node, { y: 14, opacity: 0, duration: .45, ease: "power3.out" }); return node; };
+    const stream = async (node, html) => {
+      const tmp = document.createElement("div"); tmp.innerHTML = html;
+      const plain = tmp.textContent;
+      for (let i = 0; i < plain.length; i += 2) { node.textContent = plain.slice(0, i + 2); await wait(16); }
+      node.innerHTML = html;
+    };
+    const thinking = (on) => { ariState.textContent = on ? "Reading" : "On device"; ariState.classList.toggle("is-thinking", on); };
+    try {
+      for (;;) {
+        log.replaceChildren(el("ari__msg ari__msg--ari", "I'm reading along. What would you like to do with this page?"));
+        if (mark) mark.classList.remove("is-read");
+        await wait(1100);
+        await typeIn("When is the best week to go?");
+        say(el("ari__msg ari__msg--me", "When is the best week to go?"));
+        thinking(true); if (mark) mark.classList.add("is-read");
+        const sk = document.createElement("div"); sk.className = "skeleton"; sk.innerHTML = "<i></i><i></i><i></i>";
+        await wait(350); log.appendChild(sk); await wait(1300); sk.remove();
+        await stream(say(el("ari__msg ari__msg--ari")), ANS1);
+        thinking(false);
+        await wait(1700);
+        await typeIn("Book the 7:40 ferry");
+        say(el("ari__msg ari__msg--me", "Book the 7:40 ferry"));
+        thinking(true);
+        await wait(700);
+        const steps = say(el("ari__msg ari__msg--ari", STEPS_HTML));
+        const rows = $$(".step", steps);
+        for (let i = 0; i < 2; i++) { await wait(850); rows[i].classList.add("is-done"); }
+        await wait(900); thinking(false);
+        rows[2].classList.add("is-done");
+        await wait(1300);
+        const btn = $(".ari__confirm", steps); btn.classList.add("is-pressed"); btn.textContent = "Booked";
+        await wait(2800);
+        gsap.to(log, { opacity: 0, duration: .5 }); await wait(600);
+        log.replaceChildren(); gsap.set(log, { opacity: 1 });
+      }
+    } catch (e) { if (e !== 0) throw e; }
+  }
 
   /* ---------------- Pointer-reactive helpers ---------------- */
   function spotlight(el) {
@@ -477,11 +556,11 @@
   if (mTrack) mTrack.innerHTML += mTrack.innerHTML.replace(/<span class="logo/g, '<span aria-hidden="true" class="logo');
 
   /* ================= GSAP choreography ================= */
-  if (!hasGsap) { typeUrl(); return; }
+  if (!hasGsap) { typeUrl(); demoFinalState(); return; }
   gsap.registerPlugin(ScrollTrigger);
 
   if (reduced) {
-    typeUrl();
+    typeUrl(); demoFinalState();
     $$("[data-count]").forEach((n) => (n.textContent = Number(n.dataset.count).toLocaleString("en-US")));
     $$(".timeline li").forEach((li) => li.classList.add("is-lit"));
     $$("[data-scrub-words]").forEach((el) => splitWords(el));
@@ -588,18 +667,20 @@
   intro.to(open, { p: 1, duration: flight, ease: "power2.inOut",
     onUpdate: () => aperture.setAttribute("transform", `scale(${Math.exp(lo + (hi - lo) * open.p)})`) }, openAt)
     .set(loader, { display: "none", onComplete: () => loader.removeEventListener("pointermove", aimLight) })
-    .to(heroWords, { yPercent: 0, duration: .75, stagger: .035 }, openAt)
+    .to(heroWords, { yPercent: 0, duration: .95, stagger: .08, ease: "power4.out" }, openAt + .15)
     .to("[data-hero-fade]", { opacity: 1, y: 0, duration: .7, stagger: .06 }, openAt + .1)
     .fromTo(".hero__stage-in", { opacity: 0, y: 24, scale: .97 },
       { opacity: 1, y: 0, scale: 1, duration: .9, onStart: typeUrl }, openAt)
-    .from(".hero__float", { opacity: 0, duration: .65, stagger: .08 }, openAt + .35);
+    .from(".hero__float", { opacity: 0, duration: .65, stagger: .08 }, openAt + .55)
+    .add(() => demoLoop(), openAt + 1.1);
 
   /* ---- Hero pointer: sun follows, window tilts, floats parallax ---- */
   const hero = $("[data-hero]");
   const win = $("[data-window]");
   const sunX = gsap.quickTo(hero, "--mx", { duration: 1.2, ease: "power3.out" });
   const sunY = gsap.quickTo(hero, "--my", { duration: 1.2, ease: "power3.out" });
-  gsap.set(win, { transformPerspective: 1400 });
+  const BASE_X = finePointer ? 7 : 0;
+  gsap.set(win, { transformPerspective: 1800, rotationX: BASE_X });
   const tiltX = gsap.quickTo(win, "rotationX", { duration: 1, ease: "power3.out" });
   const tiltY = gsap.quickTo(win, "rotationY", { duration: 1, ease: "power3.out" });
   const depthEls = $$("[data-depth]", hero).map((el) => ({ d: parseFloat(el.dataset.depth), x: gsap.quickTo(el, "x", { duration: 1.4, ease: "power3.out" }), y: gsap.quickTo(el, "y", { duration: 1.4, ease: "power3.out" }) }));
@@ -611,14 +692,14 @@
       const r = hero.getBoundingClientRect();
       const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
       sunX(px); sunY(py);
-      tiltY(scrolled ? 0 : (px - .5) * 14); tiltX(scrolled ? 0 : -(py - .5) * 10);
+      tiltY(scrolled ? 0 : (px - .5) * 10); tiltX(scrolled ? 0 : BASE_X - (py - .5) * 8);
       const wr = win.getBoundingClientRect();
       ariLight(gsap.utils.clamp(0, 1, ((e.clientX - wr.left) / wr.width - .45) * 2));
       win.style.setProperty("--gx", `${e.clientX - wr.left}px`);
       win.style.setProperty("--gy", `${e.clientY - wr.top}px`);
       depthEls.forEach((o) => { o.x((px - .5) * 40 * o.d); o.y((py - .5) * 30 * o.d); });
     });
-    hero.addEventListener("pointerleave", () => { ariLight(0); tiltX(0); tiltY(0); sunX(.5); sunY(.4); depthEls.forEach((o) => { o.x(0); o.y(0); }); });
+    hero.addEventListener("pointerleave", () => { ariLight(0); tiltX(BASE_X); tiltY(0); sunX(.5); sunY(.4); depthEls.forEach((o) => { o.x(0); o.y(0); }); });
   }
 
   if (!finePointer) {
@@ -637,7 +718,7 @@
     trigger: hero, start: "top top", end: "bottom top",
     onUpdate: (self) => {
       scrolled = self.progress > .02;
-      if (scrolled) { tiltX(0); tiltY(0); }
+      if (scrolled) { tiltX(0); tiltY(0); } else if (self.progress < .02) tiltX(BASE_X);
     }
   });
 
