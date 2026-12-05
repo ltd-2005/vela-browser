@@ -831,8 +831,8 @@ kbd { font-family: var(--f-mono); font-size: .85em; padding: 2px 7px; border: 1p
 .nightcard__actions { margin-top: 32px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .nightcard .btn--primary { background: var(--ember); color: #1A0A04; box-shadow: 0 14px 30px -14px rgba(242, 85, 44, .7); }
 .nightcard .btn--primary:hover { background: #FFFFFF; }
-.nightcard__ghost { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .22); color: #EEF2F8; }
-.nightcard__ghost:hover { background: #EEF2F8; color: #0F1B2D; border-color: #EEF2F8; }
+.nightcard .nightcard__ghost { background: #F4F7FC; border-color: #F4F7FC; color: #0F1B2D; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.nightcard .nightcard__ghost:hover { background: var(--ember-soft, #FFE4DA); border-color: var(--ember-soft, #FFE4DA); color: #0F1B2D; }
 .js [data-card-rise]:not(.is-revealed) { opacity: 0; transform: translateY(72px) scale(.96); }
 
 /* ---------- Reveal initial states (only when JS animates) ---------- */
@@ -955,7 +955,6 @@ kbd { font-family: var(--f-mono); font-size: .85em; padding: 2px 7px; border: 1p
   .window, .hero__float, .btn--ghost, .nav__pill { backdrop-filter: none; -webkit-backdrop-filter: none; }
   .window { background: var(--surface); }
   .btn--ghost { background: var(--surface); }
-  .nightcard__ghost { background: rgba(255, 255, 255, .08); }
   .nav__pill { background: color-mix(in srgb, var(--bg) 88%, transparent); }
   .hero__stage { perspective: none; }
   .masonry { columns: 1; margin-top: 24px; }
