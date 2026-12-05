@@ -570,9 +570,9 @@
   const loader = $(".loader");
   const heroWords = splitWords($("[data-split-hero]"));
   gsap.set(heroWords, { yPercent: 115 });
-  const returning = Boolean(store.get("vela-sail-seen"));
-  const openAt = returning ? .06 : .46;
-  const flight = returning ? .55 : 1.22;
+  // Same pacing for everyone: about 1.5s from load until the site is open.
+  const openAt = .4;
+  const flight = 1.1;
   const aperture = $(".loader__aperture", loader);
   const light = $("#sail-dawn", loader);
   const aimLight = (event) => {
@@ -582,8 +582,11 @@
   if (finePointer) loader.addEventListener("pointermove", aimLight);
   store.set("vela-sail-seen", "1");
   const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
-  intro.fromTo(aperture, { attr: { transform: "scale(.01)" } },
-    { attr: { transform: "scale(30)" }, duration: flight, ease: "power2.inOut" }, openAt)
+  // Grow the opening exponentially so the sail shape is seen widening, not snapping open.
+  const open = { p: 0 };
+  const lo = Math.log(.01), hi = Math.log(30);
+  intro.to(open, { p: 1, duration: flight, ease: "power2.inOut",
+    onUpdate: () => aperture.setAttribute("transform", `scale(${Math.exp(lo + (hi - lo) * open.p)})`) }, openAt)
     .set(loader, { display: "none", onComplete: () => loader.removeEventListener("pointermove", aimLight) })
     .to(heroWords, { yPercent: 0, duration: .75, stagger: .035 }, openAt)
     .to("[data-hero-fade]", { opacity: 1, y: 0, duration: .7, stagger: .06 }, openAt + .1)
