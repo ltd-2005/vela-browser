@@ -54,6 +54,39 @@
     return $$(".w > span", el);
   }
 
+
+  /* ---------------- Image loading: near screens first, then the rest nearest-first ---------------- */
+  const allImgs = $$("img[loading=lazy]");
+  const markIn = (img) => img.classList.add("is-in");
+  $$("img").forEach((img) => { if (img.complete && img.naturalWidth) markIn(img); else img.addEventListener("load", () => markIn(img), { once: true }); });
+  setTimeout(() => $$("img").forEach(markIn), 6000); // never leave an image hidden
+  const warm = (img) => {
+    if (img.dataset.warm) return Promise.resolve();
+    img.dataset.warm = "1"; img.loading = "eager";
+    return (img.decode ? img.decode() : Promise.resolve()).catch(() => {});
+  };
+  if ("IntersectionObserver" in window) {
+    const near = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { warm(e.target); near.unobserve(e.target); } }), { rootMargin: "200% 0px" });
+    allImgs.forEach((img) => near.observe(img));
+  }
+  const saver = navigator.connection && (navigator.connection.saveData || /(^|-)2g$/.test(navigator.connection.effectiveType || ""));
+  const backfill = () => {
+    if (saver) return;
+    const queue = allImgs.filter((i) => !i.dataset.warm);
+    let active = 0;
+    const pump = () => {
+      while (active < 3 && queue.length) {
+        const y = window.scrollY + window.innerHeight / 2;
+        queue.sort((a, b) => Math.abs(a.getBoundingClientRect().top + window.scrollY - y) - Math.abs(b.getBoundingClientRect().top + window.scrollY - y));
+        const img = queue.shift();
+        if (img.dataset.warm) continue;
+        active++; warm(img).then(() => { active--; pump(); });
+      }
+    };
+    pump();
+  };
+  if (document.readyState === "complete") setTimeout(backfill, 300); else window.addEventListener("load", () => setTimeout(backfill, 300), { once: true });
+
   /* ---------------- Mobile menu ---------------- */
   const burger = $("[data-burger]");
   const mMenu = $("[data-mobile-menu]");
@@ -346,7 +379,7 @@
       requestAnimationFrame(loop);
     };
     if (!reduced && "IntersectionObserver" in window) {
-      new IntersectionObserver(([en]) => { running = en.isIntersecting; if (running) loop(); }).observe(wave);
+      new IntersectionObserver(([en]) => { const was = running; running = en.isIntersecting; if (running && !was) loop(); }).observe(wave);
     }
   }
 
@@ -660,7 +693,12 @@
   };
   if (finePointer) loader.addEventListener("pointermove", aimLight);
   store.set("vela-sail-seen", "1");
-  const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
+  const intro = gsap.timeline({ defaults: { ease: "power3.out" }, paused: true });
+  // Open once fonts are ready, with a hard cap so a slow network never holds the curtain.
+  Promise.race([fontsReady, new Promise((r) => setTimeout(r, 2600))]).then(() => intro.play());
+  // Pause the slow orbit spin while off screen.
+  const orb = $(".orbit-sec");
+  if (orb && "IntersectionObserver" in window) new IntersectionObserver(([en]) => orb.style.setProperty("--orbit-play", en.isIntersecting ? "running" : "paused")).observe(orb);
   // Grow the opening exponentially so the sail shape is seen widening, not snapping open.
   const open = { p: 0 };
   const lo = Math.log(.01), hi = Math.log(30);

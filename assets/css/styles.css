@@ -116,7 +116,7 @@ kbd { font-family: var(--f-mono); font-size: .85em; padding: 2px 7px; border: 1p
 /* split text helpers */
 /* The mask boxes are padded (and pulled back with equal negative margins) so glyph overhang from tight tracking, tall ascenders and descenders is never clipped; layout is unchanged. */
 .w { display: inline-block; overflow: hidden; vertical-align: top; padding: .12em .14em .16em; margin: -.12em -.14em -.16em; }
-.w > span { display: inline-block; will-change: transform; }
+.w > span { display: inline-block; }
 
 /* ---------- Grain + progress ---------- */
 .grain {
@@ -820,7 +820,7 @@ kbd { font-family: var(--f-mono); font-size: .85em; padding: 2px 7px; border: 1p
 .lede strong { font-weight: inherit; color: var(--ink); }
 [data-line-reveal] { color: var(--ink-3); }
 .ln { display: block; overflow: hidden; padding: .12em .1em .16em; margin: -.12em -.1em -.16em; }
-.ln__in { display: block; will-change: transform; }
+.ln__in { display: block; }
 .ln .em { color: var(--ink); transition: color 1.2s var(--ease-out); }
 .js [data-line-reveal]:not(.is-split) { visibility: hidden; }
 .js [data-line-reveal].is-split:not(.is-revealed) .ln__in { transform: translateY(125%); }
@@ -991,3 +991,9 @@ kbd { font-family: var(--f-mono); font-size: .85em; padding: 2px 7px; border: 1p
 @media (prefers-reduced-transparency: reduce) {
   .nav__pill, .window, .hero__float, .btn--ghost { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--surface); }
 }
+
+/* Images fade in once decoded (only when JS runs, so nothing stays hidden without it) */
+.js .ph > img { opacity: 0; transition: opacity .5s ease-out; }
+.js .ph > img.is-in { opacity: 1; }
+.orbit__ring { animation-play-state: var(--orbit-play, running); }
+@media (prefers-reduced-motion: reduce) { .js .ph > img { opacity: 1; transition: none; } }
