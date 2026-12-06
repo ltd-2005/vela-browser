@@ -573,7 +573,7 @@
   // Section titles: words rise from behind a mask
   $$("[data-split]").forEach((el) => {
     const words = splitWords(el);
-    gsap.set(words, { yPercent: 110, rotate: 4 });
+    gsap.set(words, { yPercent: 130, rotate: 4 });
     ScrollTrigger.create({
       trigger: el, start: "top 86%", once: true,
       onEnter: () => gsap.to(words, { yPercent: 0, rotate: 0, duration: 1.1, ease: EASE, stagger: .045 })
@@ -621,7 +621,7 @@
   function revealLines(el) {
     if (el.classList.contains("is-revealed")) return;
     const ins = $$(".ln__in", el);
-    gsap.fromTo(ins, { yPercent: 105 }, { yPercent: 0, duration: 1.15, ease: EASE, stagger: .09,
+    gsap.fromTo(ins, { yPercent: 125 }, { yPercent: 0, duration: 1.15, ease: EASE, stagger: .09,
       onComplete: () => { el.classList.add("is-revealed"); gsap.set(ins, { clearProps: "transform" }); } });
   }
   const fontsReady = (document.fonts && document.fonts.ready) ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]) : Promise.resolve();
@@ -648,7 +648,7 @@
   /* ---- Intro: loader then hero ---- */
   const loader = $(".loader");
   const heroWords = splitWords($("[data-split-hero]"));
-  gsap.set(heroWords, { yPercent: 115 });
+  gsap.set(heroWords, { yPercent: 135 });
   // Same pacing for everyone: about 1.5s from load until the site is open.
   const openAt = .4;
   const flight = 1.1;

@@ -114,7 +114,8 @@ section[id] { scroll-margin-top: 76px; }
 kbd { font-family: var(--f-mono); font-size: .85em; padding: 2px 7px; border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 6px; background: var(--surface); }
 
 /* split text helpers */
-.w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+/* The mask boxes are padded (and pulled back with equal negative margins) so glyph overhang from tight tracking, tall ascenders and descenders is never clipped; layout is unchanged. */
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding: .12em .14em .16em; margin: -.12em -.14em -.16em; }
 .w > span { display: inline-block; will-change: transform; }
 
 /* ---------- Grain + progress ---------- */
@@ -791,7 +792,7 @@ kbd { font-family: var(--f-mono); font-size: .85em; padding: 2px 7px; border: 1p
   font-size: clamp(6rem, 27vw, 26rem); line-height: .8; letter-spacing: -.07em;
   color: var(--ink); user-select: none;
 }
-.footer__word span { padding-right: .07em; margin-right: -.07em; }
+.footer__word span { padding: .1em .14em .1em .1em; margin: -.1em -.14em -.1em -.1em; }
 .footer__word, .footer__word span {
   background: linear-gradient(180deg, var(--ink) 20%, color-mix(in srgb, var(--ember) 70%, var(--bg)) 100%);
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
@@ -814,11 +815,11 @@ kbd { font-family: var(--f-mono); font-size: .85em; padding: 2px 7px; border: 1p
 /* ---------- Text reveal (lines rise from a mask; key phrases settle to full ink) ---------- */
 .lede strong { font-weight: inherit; color: var(--ink); }
 [data-line-reveal] { color: var(--ink-3); }
-.ln { display: block; overflow: hidden; padding-bottom: .12em; margin-bottom: -.12em; }
+.ln { display: block; overflow: hidden; padding: .12em .1em .16em; margin: -.12em -.1em -.16em; }
 .ln__in { display: block; will-change: transform; }
 .ln .em { color: var(--ink); transition: color 1.2s var(--ease-out); }
 .js [data-line-reveal]:not(.is-split) { visibility: hidden; }
-.js [data-line-reveal].is-split:not(.is-revealed) .ln__in { transform: translateY(105%); }
+.js [data-line-reveal].is-split:not(.is-revealed) .ln__in { transform: translateY(125%); }
 .js [data-line-reveal].is-split:not(.is-revealed) .ln .em { color: var(--ink-3); }
 .cta [data-line-reveal], .cta [data-line-reveal] .em, .cta .lede strong { color: inherit; }
 
