@@ -818,7 +818,7 @@
   if (compare) {
     const p = { v: 50 };
     gsap.timeline({ scrollTrigger: { trigger: compare, start: "top 70%", once: true } })
-      .from(compare, { y: 60, rotateX: 12, opacity: 0, transformPerspective: 1200, duration: 1.3, ease: EASE })
+      .from(compare.parentNode, { opacity: 0, duration: .8, ease: "power1.out", clearProps: "opacity" })
       .to(p, { v: 78, duration: .9, ease: "power2.inOut", onUpdate: () => setPos(p.v) }, "-=.4")
       .to(p, { v: 28, duration: 1.1, ease: "power2.inOut", onUpdate: () => setPos(p.v) })
       .to(p, { v: 50, duration: .9, ease: "power2.inOut", onUpdate: () => setPos(p.v), onComplete: () => (range.value = 50) });

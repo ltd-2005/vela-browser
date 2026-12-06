@@ -255,6 +255,8 @@ kbd { font-family: var(--f-mono); font-size: .85em; padding: 2px 7px; border: 1p
   font-size: clamp(3rem, 7.6vw, 8.4rem); line-height: .94; letter-spacing: -.06em; text-wrap: balance; max-width: 13ch; margin-inline: auto;
 }
 .hero__title em { font-style: normal; font-weight: 720; color: var(--ember); padding-right: .06em; }
+.accent { font-style: normal; color: var(--ember); }
+.section-title .accent .w, .cta__title .accent .w { padding-right: .1em; margin-right: -.1em; }
 .hero__sub { margin: 22px auto 0; font-size: clamp(1.05rem, 1.4vw, 1.3rem); color: var(--ink-2); max-width: 44ch; }
 .hero__ctas { margin-top: 26px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 
@@ -516,9 +518,11 @@ kbd { font-family: var(--f-mono); font-size: .85em; padding: 2px 7px; border: 1p
   background: #fff; color: #0F1B2D; box-shadow: 0 10px 24px -8px rgba(15, 27, 45, .4); transition: transform .4s var(--ease-out); }
 .compare:hover .compare__handle span { transform: translate(-50%, -50%) scale(1.1); }
 .compare__range { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; z-index: 4; margin: 0; }
-.compare__range:focus-visible + .compare__tag, .compare:focus-within .compare__handle span { outline: 2px solid var(--ember); outline-offset: 3px; }
-.compare__tag { position: absolute; top: 14px; z-index: 3; height: 30px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 999px; background: rgba(15, 27, 45, .78); color: #fff; font-size: 12.5px; font-weight: 560; pointer-events: none; }
-.compare__tag--l { left: 14px; } .compare__tag--r { right: 14px; background: var(--ember); color: #1A0A04; }
+.compare:focus-within .compare__handle span { outline: 2px solid var(--ember); outline-offset: 3px; }
+.compare-wrap { min-width: 0; }
+.compare__tags { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+.compare__tag { height: 30px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 999px; background: rgba(15, 27, 45, .78); color: #fff; font-size: 12.5px; font-weight: 560; }
+.compare__tag--r { background: var(--ember); color: #1A0A04; }
 
 /* ---------- Keys ---------- */
 .keys { padding: clamp(80px, 10vw, 130px) 0; }
