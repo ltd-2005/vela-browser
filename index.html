@@ -620,9 +620,9 @@
       <label for="email" class="signup__label">Email address</label>
       <div class="signup__row">
         <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required aria-describedby="email-help">
-        <button type="submit" class="btn btn--primary magnetic"><span class="btn__label">Subscribe</span></button>
+        <button type="submit" class="btn btn--primary"><span class="btn__label">Subscribe</span></button>
       </div>
-      <p id="email-help" class="signup__help" data-signup-help>One email a month. Unsubscribe with one click.</p>
+      <p id="email-help" class="signup__help" data-signup-help role="status" aria-live="polite"></p>
     </form>
   </div>
 </section>
