@@ -736,7 +736,10 @@ kbd { font-family: var(--f-mono); font-size: .85em; padding: 2px 7px; border: 1p
 .os-tab:hover { color: var(--ink); border-color: var(--ink); }
 .os-tab:active { transform: scale(.96); }
 .os-tab.is-active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.os-panel { margin-top: 28px; padding: 28px; border-radius: var(--r-card); background: var(--surface); border: 1px solid var(--line); }
+.os-panel { display: grid; margin-top: 28px; padding: 28px; border-radius: var(--r-card); background: var(--surface); border: 1px solid var(--line); }
+.os-pane { grid-area: 1 / 1; visibility: hidden; }
+.os-pane.is-active { visibility: visible; }
+.os-pane .btn { min-width: min(17rem, 100%); justify-content: center; }
 .os-panel__title { font-family: var(--f-display); font-stretch: 110%; font-weight: 640; font-size: 1.5rem; letter-spacing: -.025em; }
 .os-panel__meta { margin: 6px 0 22px; color: var(--ink-2); font-size: 15px; }
 .download__img { aspect-ratio: 4 / 3; border-radius: var(--r-card); box-shadow: var(--shadow-lg); }

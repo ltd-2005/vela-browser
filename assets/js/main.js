@@ -404,26 +404,25 @@
   activeBilling && requestAnimationFrame(() => movePill(activeBilling));
   window.addEventListener("resize", () => { const a = $(".billing__opt.is-active"); a && movePill(a); });
 
-  // OS tabs
-  const OS = {
-    mac: ["Vela for macOS", "Apple silicon and Intel. macOS 12 or later. 186 MB, including Ari's on-device model.", "Download for macOS"],
-    win: ["Vela for Windows", "Windows 10 and 11, x64 and Arm. 204 MB, including Ari's on-device model.", "Download for Windows"],
-    linux: ["Vela for Linux", ".deb, .rpm and Flatpak. Works on most distributions from the last three years.", "Download for Linux"],
-    ios: ["Vela for iPhone and iPad", "iOS 16 or later. Ari runs on device on iPhone 13 and newer.", "Get it on the App Store"],
-    android: ["Vela for Android", "Android 11 or later. Ari runs on device on most phones from 2021 onward.", "Get it on Google Play"]
-  };
+  // OS tabs: every pane sits in the same grid cell, so the panel is always as tall as the tallest one
   const osTabs = $$("[data-os]");
+  const osPanes = $$("[data-os-pane]");
   let panelTransition;
+  const setPane = (pane, on) => {
+    pane.classList.toggle("is-active", on);
+    pane.toggleAttribute("inert", !on);
+    pane.setAttribute("aria-hidden", String(!on));
+    $$("a", pane).forEach((a) => on ? a.removeAttribute("tabindex") : a.setAttribute("tabindex", "-1"));
+  };
   osTabs.forEach((t) => t.addEventListener("click", () => {
     osTabs.forEach((x) => { x.classList.toggle("is-active", x === t); x.setAttribute("aria-selected", String(x === t)); });
-    const [title, meta, cta] = OS[t.dataset.os];
-    const panel = $("[data-os-panel]");
-    const apply = () => { $("[data-os-title]").textContent = title; $("[data-os-meta]").textContent = meta; $("[data-os-btn] .btn__label").textContent = cta; };
-    if (hasGsap && !reduced) {
-      if (panelTransition) panelTransition.kill();
-      panelTransition = gsap.timeline().to(panel.children, { y: -8, opacity: 0, duration: .2, stagger: .03, ease: "power2.in", onComplete: apply })
-        .to(panel.children, { y: 0, opacity: 1, duration: .5, stagger: .05, ease: "power3.out" });
-    } else apply();
+    const next = osPanes.find((p) => p.dataset.osPane === t.dataset.os);
+    const cur = osPanes.find((p) => p.classList.contains("is-active"));
+    if (!next || next === cur) return;
+    if (panelTransition) panelTransition.kill();
+    osPanes.forEach((p) => { if (p !== next) { setPane(p, false); if (hasGsap) gsap.set(p.children, { clearProps: "transform,opacity" }); } });
+    setPane(next, true);
+    if (hasGsap && !reduced) panelTransition = gsap.fromTo(next.children, { y: 8, opacity: 0 }, { y: 0, opacity: 1, duration: .45, stagger: .05, ease: "power3.out", clearProps: "transform,opacity" });
   }));
 
   // FAQ smooth expand / collapse

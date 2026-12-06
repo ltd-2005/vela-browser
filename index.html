@@ -585,10 +585,32 @@
         <button role="tab" aria-selected="false" class="os-tab" data-os="ios"><svg class="ph-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M176,16H80A24,24,0,0,0,56,40V216a24,24,0,0,0,24,24h96a24,24,0,0,0,24-24V40A24,24,0,0,0,176,16ZM72,64H184V192H72Zm8-32h96a8,8,0,0,1,8,8v8H72V40A8,8,0,0,1,80,32Zm96,192H80a8,8,0,0,1-8-8v-8H184v8A8,8,0,0,1,176,224Z"/></svg>iPhone</button>
         <button role="tab" aria-selected="false" class="os-tab" data-os="android"><svg class="ph-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M176,148a12,12,0,1,1-12-12A12,12,0,0,1,176,148ZM92,136a12,12,0,1,0,12,12A12,12,0,0,0,92,136Zm148,24v24a16,16,0,0,1-16,16H32a16,16,0,0,1-16-16V161.13A113.38,113.38,0,0,1,51.4,78.72L26.34,53.66A8,8,0,0,1,37.66,42.34L63.82,68.5a111.43,111.43,0,0,1,128.55-.19l26-26a8,8,0,0,1,11.32,11.32L204.82,78.5c.75.71,1.5,1.43,2.24,2.17A111.25,111.25,0,0,1,240,160Zm-16,0a96,96,0,0,0-96-96h-.34C74.91,64.18,32,107.75,32,161.13V184H224Z"/></svg>Android</button>
       </div>
-      <div class="os-panel" role="tabpanel" data-os-panel aria-live="polite">
-        <p class="os-panel__title" data-os-title>Vela for macOS</p>
-        <p class="os-panel__meta" data-os-meta>Apple silicon and Intel. macOS 12 or later. 186 MB, including Ari's on-device model.</p>
-        <a href="#" class="btn btn--primary btn--lg magnetic" data-os-btn><span class="btn__label">Download for macOS</span><svg class="ph-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg></a>
+      <div class="os-panel" role="tabpanel" aria-live="polite" data-os-panel>
+        <div class="os-pane is-active" data-os-pane="mac">
+          <p class="os-panel__title">Vela for macOS</p>
+          <p class="os-panel__meta">Apple silicon and Intel. macOS 12 or later. 186 MB, including Ari's on-device model.</p>
+          <a href="#" class="btn btn--primary btn--lg magnetic"><span class="btn__label">Download for macOS</span><svg class="ph-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg></a>
+        </div>
+        <div class="os-pane" data-os-pane="win" aria-hidden="true" inert>
+          <p class="os-panel__title">Vela for Windows</p>
+          <p class="os-panel__meta">Windows 10 and 11, x64 and Arm. 204 MB, including Ari's on-device model.</p>
+          <a href="#" class="btn btn--primary btn--lg magnetic" tabindex="-1"><span class="btn__label">Download for Windows</span><svg class="ph-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg></a>
+        </div>
+        <div class="os-pane" data-os-pane="linux" aria-hidden="true" inert>
+          <p class="os-panel__title">Vela for Linux</p>
+          <p class="os-panel__meta">.deb, .rpm and Flatpak. Works on most distributions from the last three years.</p>
+          <a href="#" class="btn btn--primary btn--lg magnetic" tabindex="-1"><span class="btn__label">Download for Linux</span><svg class="ph-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg></a>
+        </div>
+        <div class="os-pane" data-os-pane="ios" aria-hidden="true" inert>
+          <p class="os-panel__title">Vela for iPhone and iPad</p>
+          <p class="os-panel__meta">iOS 16 or later. Ari runs on device on iPhone 13 and newer.</p>
+          <a href="#" class="btn btn--primary btn--lg magnetic" tabindex="-1"><span class="btn__label">Get it on the App Store</span><svg class="ph-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg></a>
+        </div>
+        <div class="os-pane" data-os-pane="android" aria-hidden="true" inert>
+          <p class="os-panel__title">Vela for Android</p>
+          <p class="os-panel__meta">Android 11 or later. Ari runs on device on most phones from 2021 onward.</p>
+          <a href="#" class="btn btn--primary btn--lg magnetic" tabindex="-1"><span class="btn__label">Get it on Google Play</span><svg class="ph-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg></a>
+        </div>
       </div>
     </div>
     <figure class="ph ph--sky download__img ph--art" data-reveal="clip"><img width="800" height="600" src="assets/img/download.svg" alt="Vela on a laptop, tablet and phone" loading="lazy" decoding="async"></figure>
