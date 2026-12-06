@@ -1,6 +1,6 @@
 # Vela Browser
 
-[Visit the Vela website on GitHub Pages](https://ltd2005the1st-source.github.io/vela-browser/)
+https://ltd-2005.github.io/vela-browser/
 
 Vela is a fictional browser from Fieldglass Labs. Its landing page introduces Ari, a built-in assistant designed to read a page, compare information across tabs, and help you act on what you find. Scroll through the product demos to explore Ari, Spaces, and Reader, or use the theme toggle to see Vela at night.
 
@@ -27,4 +27,4 @@ You can also open `index.html` directly. The site bundles its fonts and animatio
 
 ## Publish with GitHub Pages
 
-Open [the repository’s Pages settings](https://github.com/ltd2005the1st-source/vela-browser/settings/pages), choose **Deploy from a branch**, select **main** and **/ (root)**, and save. Once enabled, GitHub Pages publishes updates pushed to `main`.
+Open the repository’s Pages settings at https://github.com/ltd-2005/vela-browser/settings/pages, choose **Deploy from a branch**, select **main** and **/ (root)**, and save. Once enabled, GitHub Pages publishes updates pushed to `main`.
