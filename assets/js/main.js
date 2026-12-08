@@ -66,7 +66,7 @@
     return (img.decode ? img.decode() : Promise.resolve()).catch(() => {});
   };
   if ("IntersectionObserver" in window) {
-    const near = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { warm(e.target); near.unobserve(e.target); } }), { rootMargin: "200% 0px" });
+    const near = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { warm(e.target); near.unobserve(e.target); } }), { rootMargin: "200% 200% 200% 200%" });
     allImgs.forEach((img) => near.observe(img));
   }
   const saver = navigator.connection && (navigator.connection.saveData || /(^|-)2g$/.test(navigator.connection.effectiveType || ""));
@@ -108,6 +108,7 @@
     gsap.ticker.add((t) => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
   }
+  if (hasGsap) { ScrollTrigger.config({ ignoreMobileResize: true }); gsap.config({ force3D: true }); }
   $$('a[href^="#"]').forEach((a) => {
     a.addEventListener("click", (e) => {
       const id = a.getAttribute("href");

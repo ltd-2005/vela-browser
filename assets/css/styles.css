@@ -653,7 +653,7 @@ kbd { font-family: var(--f-mono); font-size: .85em; padding: 2px 7px; border: 1p
 .rings[data-active="2"] .ring--2 { border-color: var(--ember); border-style: dashed; }
 
 /* ---------- Story timeline ---------- */
-.story { padding: clamp(80px, 10vw, 140px) 0; }
+.story { overflow-x: clip; padding: clamp(80px, 10vw, 140px) 0; }
 .story__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 7vw, 110px); align-items: start; }
 .story__intro { position: sticky; top: 110px; }
 .timeline { position: relative; padding-left: 44px; display: grid; gap: clamp(48px, 7vw, 88px); padding-block: 20px; }
