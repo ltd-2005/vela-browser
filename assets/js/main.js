@@ -108,6 +108,54 @@
     gsap.ticker.add((t) => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
   }
+  /* ---------------- Custom scrollbar: always visible, takes no layout space ---------------- */
+  (function customScrollbar() {
+    const root = document.documentElement;
+    const bar = document.createElement("div");
+    bar.className = "vscroll";
+    bar.setAttribute("aria-hidden", "true");
+    bar.innerHTML = '<div class="vscroll__thumb"></div>';
+    document.body.appendChild(bar);
+    root.classList.add("has-vscroll");
+    const thumb = bar.firstChild;
+    let max = 0, travel = 0, raf = 0, dragging = false, grab = 0;
+    const measure = () => {
+      const vh = window.innerHeight, total = Math.max(root.scrollHeight, document.body.scrollHeight);
+      max = Math.max(0, total - vh);
+      const th = Math.max(44, Math.round(vh * (vh / total)));
+      thumb.style.height = th + "px";
+      travel = Math.max(0, vh - th);
+      bar.classList.toggle("is-idle", max <= 0);
+      place();
+    };
+    const place = () => {
+      const y = window.scrollY || root.scrollTop;
+      const p = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+      thumb.style.transform = "translate3d(0," + (p * travel).toFixed(1) + "px,0)";
+    };
+    const queue = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; measure(); }); };
+    const jump = (y) => { if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y); };
+    window.addEventListener("scroll", place, { passive: true });
+    window.addEventListener("resize", queue);
+    window.addEventListener("load", queue);
+    if (window.ResizeObserver) { const ro = new ResizeObserver(queue); ro.observe(document.body); ro.observe(root); }
+    thumb.addEventListener("pointerdown", (e) => {
+      dragging = true; grab = e.clientY - thumb.getBoundingClientRect().top;
+      thumb.setPointerCapture(e.pointerId); bar.classList.add("is-drag"); e.preventDefault();
+    });
+    thumb.addEventListener("pointermove", (e) => {
+      if (!dragging || !travel) return;
+      jump(((e.clientY - grab) / travel) * max);
+    });
+    const end = (e) => { if (!dragging) return; dragging = false; bar.classList.remove("is-drag"); try { thumb.releasePointerCapture(e.pointerId); } catch (_) {} };
+    thumb.addEventListener("pointerup", end);
+    thumb.addEventListener("pointercancel", end);
+    bar.addEventListener("pointerdown", (e) => {
+      if (e.target !== bar || !travel) return;
+      jump(((e.clientY - thumb.offsetHeight / 2) / travel) * max);
+    });
+    measure();
+  })();
   if (hasGsap) { ScrollTrigger.config({ ignoreMobileResize: true }); gsap.config({ force3D: true }); }
   $$('a[href^="#"]').forEach((a) => {
     a.addEventListener("click", (e) => {
@@ -445,7 +493,7 @@
         onComplete: () => {
           d.open = expanded;
           gsap.set(body, { clearProps: "height,opacity" });
-          ScrollTrigger.refresh(true);
+          ScrollTrigger.refresh();
         }
       });
     });

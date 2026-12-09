@@ -1000,3 +1000,16 @@ kbd { font-family: var(--f-mono); font-size: .85em; padding: 2px 7px; border: 1p
 .js .ph > img.is-in { opacity: 1; }
 .orbit__ring { animation-play-state: var(--orbit-play, running); }
 @media (prefers-reduced-motion: reduce) { .js .ph > img { opacity: 1; transition: none; } }
+
+/* Custom scrollbar. The native one is hidden so its width can never appear or disappear
+   when sections open, close or lock scrolling. This one overlays the page edge and is always visible. */
+html.has-vscroll { scrollbar-width: none; -ms-overflow-style: none; }
+html.has-vscroll::-webkit-scrollbar, html.has-vscroll body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.vscroll { position: fixed; top: 0; right: 0; bottom: 0; width: 14px; z-index: 9999; background: rgba(15, 27, 45, .05); border-left: 1px solid var(--line); touch-action: none; }
+:root[data-theme="dark"] .vscroll { background: rgba(238, 242, 248, .05); }
+.vscroll__thumb { position: absolute; top: 0; left: 3px; right: 3px; border-radius: 999px; background: rgba(15, 27, 45, .38); cursor: grab; touch-action: none; transition: background-color .2s; will-change: transform; }
+:root[data-theme="dark"] .vscroll__thumb { background: rgba(238, 242, 248, .4); }
+.vscroll__thumb:hover, .vscroll.is-drag .vscroll__thumb { background: var(--ember); }
+.vscroll.is-drag .vscroll__thumb { cursor: grabbing; }
+.vscroll.is-idle .vscroll__thumb { opacity: .35; }
+@media (max-width: 767px), (pointer: coarse) { .vscroll { width: 10px; } .vscroll__thumb { left: 2px; right: 2px; } }
