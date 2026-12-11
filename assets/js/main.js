@@ -828,6 +828,7 @@
     const settle = gsap.delayedCall(.12, () => speed(1)).pause();
     ScrollTrigger.create({
       trigger: ".press", start: "top bottom", end: "bottom top",
+      onToggle: (self) => (self.isActive ? loop.resume() : loop.pause()),
       onUpdate: (self) => {
         speed(1 + Math.min(1.5, Math.abs(self.getVelocity()) / 1200));
         settle.restart(true);
@@ -983,6 +984,28 @@
     });
   }
 
+  /* ---- Skip rendering sections that are far off screen ----
+     Each section keeps its exact measured height (contain-intrinsic-size), so layout and
+     ScrollTrigger positions are unchanged. Pinned, sticky and scrub-driven scenes are left out. */
+  (function cullSections() {
+    if (!(window.CSS && CSS.supports && CSS.supports("content-visibility", "auto"))) return;
+    const secs = $$("section").filter((s) => !s.matches("#top, .press, #meet, #ari, #day, #horizon, #cta, [data-pan]"));
+    let t = 0;
+    const off = () => secs.forEach((s) => { s.classList.toggle("is-cv", false); s.classList.toggle("is-cvm", false); });
+    const measure = () => {
+      off();
+      // measure with the same containment the culled state has (margins stop collapsing through it), but not skipped
+      secs.forEach((s) => s.classList.toggle("is-cvm", true));
+      // contain-intrinsic-size sets the content box, so take padding and borders off the border-box height
+      const hs = secs.map((s) => {
+        const cs = getComputedStyle(s);
+        return s.getBoundingClientRect().height - ["paddingTop", "paddingBottom", "borderTopWidth", "borderBottomWidth"].reduce((n, k) => n + (parseFloat(cs[k]) || 0), 0);
+      });
+      secs.forEach((s, i) => { s.style.containIntrinsicSize = "auto " + hs[i].toFixed(2) + "px"; s.classList.toggle("is-cvm", false); s.classList.toggle("is-cv", true); });
+    };
+    window.addEventListener("resize", () => { off(); clearTimeout(t); t = setTimeout(() => { measure(); ScrollTrigger.refresh(); }, 350); });
+    window.addEventListener("load", () => setTimeout(measure, 0));
+  })();
   window.addEventListener("load", () => ScrollTrigger.refresh());
   ScrollTrigger.sort();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { const a = $(".billing__opt.is-active"); a && movePill(a); ScrollTrigger.refresh(); });
