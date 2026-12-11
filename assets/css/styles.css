@@ -145,7 +145,7 @@ kbd { font-family: var(--f-mono); font-size: .85em; padding: 2px 7px; border: 1p
 .btn:active { transform: scale(.97); }
 .btn--primary { background: var(--ink); color: var(--bg); box-shadow: 0 10px 24px -10px rgba(15, 27, 45, .45); }
 .btn--primary:hover { background: var(--ember); color: #1A0A04; box-shadow: 0 18px 36px -14px rgba(242, 85, 44, .55); }
-.btn--ghost { background: var(--surface-2); border: 1px solid var(--line-2); color: var(--ink); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.btn--ghost { background: color-mix(in srgb, var(--surface) 88%, transparent); border: 1px solid var(--line-2); color: var(--ink); }
 .btn--ghost:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .btn--sm { height: 40px; padding: 0 18px; font-size: 14px; }
 .btn--lg { height: 56px; padding: 0 28px; font-size: 16px; }
@@ -169,8 +169,7 @@ kbd { font-family: var(--f-mono); font-size: .85em; padding: 2px 7px; border: 1p
   max-width: 1120px; margin-inline: auto; height: 64px; padding: 0 10px 0 18px;
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   border-radius: 16px; border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--bg) 70%, transparent);
-  backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 10px 30px -18px rgba(30, 50, 90, .35);
 }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--f-display); font-stretch: 118%; font-weight: 700; font-size: 1.2rem; letter-spacing: -.03em; }
@@ -338,7 +337,7 @@ kbd { font-family: var(--f-mono); font-size: .85em; padding: 2px 7px; border: 1p
 .hero__float {
   position: absolute; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px 10px 12px; border-radius: 999px;
   background: color-mix(in srgb, var(--surface) 88%, transparent); border: 1px solid var(--line); box-shadow: var(--shadow);
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); font-size: 13px; font-weight: 560; white-space: nowrap;
+  font-size: 13px; font-weight: 560; white-space: nowrap;
 }
 .hero__float .ph-icon { color: var(--ember); }
 .hero__float--a { left: -3%; top: 64%; translate: 0 0 110px; }
@@ -494,8 +493,8 @@ kbd { font-family: var(--f-mono); font-size: .85em; padding: 2px 7px; border: 1p
 .strip__label {
   position: absolute; z-index: 3; left: 50%; bottom: 24px; transform: translateX(-50%);
   display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 999px;
-  background: rgba(255, 255, 255, .85); color: #0F1B2D; font-weight: 600; font-size: 14px; white-space: nowrap;
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: opacity .4s, transform .6s var(--ease-out);
+  background: rgba(255, 255, 255, .92); color: #0F1B2D; font-weight: 600; font-size: 14px; white-space: nowrap;
+  transition: opacity .4s, transform .6s var(--ease-out);
 }
 .strip.is-open .strip__label { opacity: 0; transform: translate(-50%, 10px); }
 .strip__body { position: absolute; z-index: 3; left: 28px; right: 28px; bottom: 26px; color: #fff; max-width: 38ch; font-size: 15.5px; line-height: 1.5;
@@ -1013,3 +1012,7 @@ html.has-vscroll::-webkit-scrollbar, html.has-vscroll body::-webkit-scrollbar { 
 .vscroll.is-drag .vscroll__thumb { cursor: grabbing; }
 .vscroll.is-idle .vscroll__thumb { opacity: .35; }
 @media (max-width: 767px), (pointer: coarse) { .vscroll { width: 10px; } .vscroll__thumb { left: 2px; right: 2px; } }
+
+/* ---------- Offscreen sections are skipped by the renderer (sizes pinned by main.js) ---------- */
+.is-cv { content-visibility: auto; }
+.is-cvm { contain: layout paint style; }
