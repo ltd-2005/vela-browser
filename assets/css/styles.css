@@ -363,7 +363,7 @@ kbd { font-family: var(--f-mono); font-size: .85em; padding: 2px 7px; border: 1p
   font-size: clamp(1.7rem, 3.6vw, 3.2rem); line-height: 1.16; letter-spacing: -.03em; text-wrap: pretty;
 }
 .manifesto__text .sw { color: var(--ink); opacity: .14; transition: opacity .2s; }
-.manifesto__text .sw.is-key { color: var(--ember); }
+.manifesto__text .sw.is-key { color: var(--ember-ink); font-weight: 720; }
 .manifesto__sign { margin-top: 36px; font-size: 15px; color: var(--ink-3); }
 
 /* ---------- Ari sticky stack ---------- */
@@ -571,6 +571,8 @@ kbd { font-family: var(--f-mono); font-size: .85em; padding: 2px 7px; border: 1p
 .sample__text { margin-top: 18px; font-size: var(--fs); line-height: var(--lh); transition: font-size .5s var(--ease-out), line-height .5s var(--ease-out); }
 .sample__text .rw { border-radius: 4px; transition: background .2s, color .2s; }
 .sample__text .rw.is-reading { background: var(--ember); color: #1A0A04; }
+.sample[data-tone] .sample__text .rw.hl { color: #FF8A66; }
+.sample[data-tone] .sample__text .rw.is-reading { color: #1A0A04; }
 
 /* ---------- Integrations orbit ---------- */
 .orbit-sec { padding: clamp(80px, 10vw, 140px) 0; overflow: hidden; }
@@ -821,15 +823,24 @@ kbd { font-family: var(--f-mono); font-size: .85em; padding: 2px 7px; border: 1p
 
 
 /* ---------- Text reveal (lines rise from a mask; key phrases settle to full ink) ---------- */
-.lede strong { font-weight: inherit; color: var(--ink); }
+.lede strong { font-weight: 640; color: var(--ink); }
+.lede strong.hl { color: var(--ember-ink); }
+/* Emphasis: strong.k = bold key phrase, .hl = accent colour (ember-ink keeps AA contrast in both themes). */
+strong.k { font-weight: 640; color: var(--ink); }
+strong.k.hl, strong.hl { color: var(--ember-ink); }
+.tk.em, .ln .em { font-weight: 640; }
+.sample__text .rw.k { font-weight: 640; }
+.sample__text .rw.hl { color: #B83A16; }
+.quote blockquote strong.k { font-weight: 700; }
 [data-line-reveal] { color: var(--ink-3); }
 .ln { display: block; overflow: hidden; padding: .12em .1em .16em; margin: -.12em -.1em -.16em; }
 .ln__in { display: block; }
 .ln .em { color: var(--ink); transition: color 1.2s var(--ease-out); }
+.ln .em.hl { color: var(--ember-ink); }
 .js [data-line-reveal]:not(.is-split) { visibility: hidden; }
 .js [data-line-reveal].is-split:not(.is-revealed) .ln__in { transform: translateY(125%); }
 .js [data-line-reveal].is-split:not(.is-revealed) .ln .em { color: var(--ink-3); }
-.cta [data-line-reveal], .cta [data-line-reveal] .em, .cta .lede strong { color: inherit; }
+.cta [data-line-reveal], .cta [data-line-reveal] .em, .cta [data-line-reveal] .em.hl, .cta .lede strong, .cta .lede strong.hl { color: inherit; }
 
 /* ---------- Text split zoom ---------- */
 .splitzoom { position: relative; }

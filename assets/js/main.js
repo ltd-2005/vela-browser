@@ -115,11 +115,12 @@
     bar.className = "vscroll";
     bar.setAttribute("aria-hidden", "true");
     bar.innerHTML = '<div class="vscroll__thumb"></div>';
-    document.body.appendChild(bar);
+    root.appendChild(bar);
     root.classList.add("has-vscroll");
     const thumb = bar.firstChild;
     let max = 0, travel = 0, raf = 0, dragging = false, grab = 0;
     const measure = () => {
+      if (!bar.isConnected) root.appendChild(bar);
       const vh = window.innerHeight, total = Math.max(root.scrollHeight, document.body.scrollHeight);
       max = Math.max(0, total - vh);
       const th = Math.max(44, Math.round(vh * (vh / total)));
@@ -528,9 +529,22 @@
 
   // Modals: film + gallery lightbox
   let lastFocus = null;
+  /* Scroll lock without touching overflow: html/body keep their scroll mode, so the page
+     width and the custom scrollbar never change while a modal is open. */
+  const SCROLL_KEYS = new Set([" ", "PageUp", "PageDown", "Home", "End", "ArrowUp", "ArrowDown"]);
+  const lockEvt = (e) => {
+    if (e.target.closest && e.target.closest(".modal__panel")) return;
+    if (e.type === "keydown" && !SCROLL_KEYS.has(e.key)) return;
+    e.preventDefault();
+  };
+  const setScrollLock = (on) => {
+    const f = on ? "addEventListener" : "removeEventListener";
+    ["wheel", "touchmove", "keydown"].forEach((t) => document[f](t, lockEvt, { passive: false }));
+  };
   function openModal(m, fromEl) {
     lastFocus = document.activeElement;
     m.hidden = false;
+    setScrollLock(true);
     lenis && lenis.stop();
     const panel = $(".modal__panel", m);
     if (hasGsap && !reduced) {
@@ -544,7 +558,7 @@
     $(".modal__close", m).focus();
   }
   function closeModal(m) {
-    const done = () => { m.hidden = true; lenis && lenis.start(); lastFocus && lastFocus.focus(); };
+    const done = () => { m.hidden = true; setScrollLock(false); lenis && lenis.start(); lastFocus && lastFocus.focus(); };
     if (hasGsap && !reduced) {
       gsap.to($(".modal__panel", m), { y: 30, scale: .96, opacity: 0, duration: .35, ease: "power2.in" });
       gsap.to($(".modal__backdrop", m), { opacity: 0, duration: .35, onComplete: done });
@@ -585,8 +599,13 @@
     });
     const readText = $("[data-read-text]");
     const readBtn = $("[data-read-aloud]");
-    const words = readText.textContent.split(/\s+/);
-    readText.innerHTML = words.map((w) => `<span class="rw">${w}</span>`).join(" ");
+    const words = [];
+    const walkRead = (node, cls) => node.childNodes.forEach((ch) => {
+      if (ch.nodeType === 3) ch.textContent.split(/\s+/).forEach((w) => w && words.push({ w, cls }));
+      else if (ch.nodeType === 1) walkRead(ch, (cls + " " + (ch.tagName === "STRONG" ? "k" : "") + " " + (ch.classList.contains("hl") ? "hl" : "")).trim());
+    });
+    walkRead(readText, "");
+    readText.innerHTML = words.map((t) => `<span class="rw${t.cls ? " " + t.cls : ""}">${t.w}</span>`).join(" ");
     const rws = $$(".rw", readText);
     let readTimer = null;
     const clearReading = () => rws.forEach((w) => w.classList.toggle("is-reading", false));
@@ -680,12 +699,13 @@
   function splitLines(el) {
     el.innerHTML = el._src;
     const tokens = [];
-    const walk = (node, em) => node.childNodes.forEach((ch) => {
-      if (ch.nodeType === 3) ch.textContent.split(/\s+/).forEach((w) => w && tokens.push({ w, em }));
-      else if (ch.nodeType === 1) walk(ch, em || ch.tagName === "STRONG");
+    const walk = (node, em, hl) => node.childNodes.forEach((ch) => {
+      if (ch.nodeType === 3) ch.textContent.split(/\s+/).forEach((w) => w && tokens.push({ w, em, hl }));
+      else if (ch.nodeType === 1) walk(ch, em || ch.tagName === "STRONG", hl || ch.classList.contains("hl"));
     });
-    walk(el, false);
-    el.innerHTML = tokens.map((t, i) => `<span class="tk${t.em ? " em" : ""}" data-i="${i}"></span>`).join(" ");
+    walk(el, false, false);
+    const tcls = (t) => (t.em ? " em" : "") + (t.hl ? " hl" : "");
+    el.innerHTML = tokens.map((t, i) => `<span class="tk${tcls(t)}" data-i="${i}"></span>`).join(" ");
     const spans = $$(".tk", el);
     spans.forEach((sp, i) => (sp.textContent = tokens[i].w));
     const lines = [];
@@ -696,7 +716,7 @@
       lines[lines.length - 1].push(i);
     });
     const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-    el.innerHTML = lines.map((ln) => `<span class="ln"><span class="ln__in">${ln.map((i) => tokens[i].em ? `<span class="em">${esc(tokens[i].w)}</span>` : esc(tokens[i].w)).join(" ")}</span></span>`).join("");
+    el.innerHTML = lines.map((ln) => `<span class="ln"><span class="ln__in">${ln.map((i) => tokens[i].em ? `<span class="${tcls(tokens[i]).trim()}">${esc(tokens[i].w)}</span>` : esc(tokens[i].w)).join(" ")}</span></span>`).join("");
     el.classList.add("is-split");
   }
   function revealLines(el) {
@@ -837,10 +857,15 @@
   }
 
   /* ---- Manifesto: words light up as you read ---- */
-  const KEY = new Set(["read", "with", "you:", "own", "device."]);
+  const KEY_PHRASES = ["reads it with you:", "never lets what it learns leave your laptop."];
   $$("[data-scrub-words]").forEach((el) => {
     const words = splitWords(el);
-    words.forEach((w) => { w.classList.add("sw"); if (KEY.has(w.textContent.toLowerCase())) w.classList.add("is-key"); });
+    words.forEach((w) => w.classList.add("sw"));
+    const flat = words.map((w) => w.textContent.toLowerCase());
+    KEY_PHRASES.forEach((ph) => {
+      const parts = ph.split(" ");
+      for (let i = 0; i + parts.length <= flat.length; i++) if (parts.every((q, j) => flat[i + j] === q)) for (let j = 0; j < parts.length; j++) words[i + j].classList.add("is-key");
+    });
     gsap.to(words, { opacity: 1, ease: "none", stagger: .1, scrollTrigger: { trigger: el, start: "top 78%", end: "bottom 45%", scrub: .6 } });
     gsap.from(".manifesto__sign", { opacity: 0, y: 20, duration: 1, ease: EASE, scrollTrigger: { trigger: ".manifesto__sign", start: "top 92%", once: true } });
     gsap.from(".manifesto .eyebrow", { opacity: 0, x: -20, duration: 1, ease: EASE, scrollTrigger: { trigger: el, start: "top 85%", once: true } });
